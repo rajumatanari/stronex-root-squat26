@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# Build
+.next/
+out/
+*.tsbuildinfo
+
+# Environment & secret (template aman: .env.example)
+.env
+.env.local
+.env*.local
+.env.development
+.env.production
+
+# File upload user (di luar public, tidak ikut repo)
+upload_data/
+
+# Artefak Go
+backend_go/server.exe
+
+# Runtime skrip run-system (pid + log)
+.run/
+
+# Generated Next.js
+next-env.d.ts
+
+# Folder tooling lokal (AI assistants & skills)
+.opencode/
+.codex/
+.agents/
+.kilocode/
+.kiro/
+.github/
+backend_go/cleanup.exe
+backend_go/query.exe
