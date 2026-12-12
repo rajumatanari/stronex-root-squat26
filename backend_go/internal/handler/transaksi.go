@@ -89,10 +89,11 @@ func (h *Handler) PenjualanPost(c *gin.Context) {
 	err := h.DB.Transaction(func(tx *gorm.DB) error {
 		// Harga aktif & stok tiap barang (scope toko)
 		type infoBrg struct {
-			ID    int64   `gorm:"column:id"`
-			Nama  string  `gorm:"column:nama"`
-			Stok  int     `gorm:"column:stok"`
-			Harga *string `gorm:"column:harga"`
+			ID         int64   `gorm:"column:id"`
+			Nama       string  `gorm:"column:nama"`
+			Stok       int     `gorm:"column:stok"`
+			Harga      *string `gorm:"column:harga"`
+			HargaModal *string `gorm:"column:harga_modal"`
 		}
 		info := map[int64]*infoBrg{}
 		for _, it := range in.Items {
@@ -100,13 +101,14 @@ func (h *Handler) PenjualanPost(c *gin.Context) {
 				continue
 			}
 			type out struct {
-				Nama  string  `gorm:"column:nama"`
-				Stok  int     `gorm:"column:stok"`
-				Harga *string `gorm:"column:harga"`
+				Nama       string  `gorm:"column:nama"`
+				Stok       int     `gorm:"column:stok"`
+				Harga      *string `gorm:"column:harga"`
+				HargaModal *string `gorm:"column:harga_modal"`
 			}
 			var o []out
 			if err := tx.Table("outlixa_barang").
-				Select("outlixa_barang.nama_barang AS nama, outlixa_barang.stok AS stok, outlixa_harga.harga_barang AS harga").
+				Select("outlixa_barang.nama_barang AS nama, outlixa_barang.stok AS stok, outlixa_harga.harga_barang AS harga, outlixa_harga.harga_modal AS harga_modal").
 				Joins("LEFT JOIN outlixa_harga ON outlixa_harga.id_barang = outlixa_barang.id AND outlixa_harga.id_toko = ?", tokoId).
 				Where("outlixa_barang.id = ? AND outlixa_barang.id_toko = ?", it.IDBarang, tokoId).
 				Limit(1).Find(&o).Error; err != nil {
@@ -115,7 +117,7 @@ func (h *Handler) PenjualanPost(c *gin.Context) {
 			if len(o) == 0 {
 				return errBarangTidak("Barang #" + itoa64(it.IDBarang) + " tidak ditemukan.")
 			}
-			info[it.IDBarang] = &infoBrg{ID: it.IDBarang, Nama: o[0].Nama, Stok: o[0].Stok, Harga: o[0].Harga}
+			info[it.IDBarang] = &infoBrg{ID: it.IDBarang, Nama: o[0].Nama, Stok: o[0].Stok, Harga: o[0].Harga, HargaModal: o[0].HargaModal}
 		}
 
 		// Validasi stok agregat per barang
@@ -163,9 +165,14 @@ func (h *Handler) PenjualanPost(c *gin.Context) {
 			subTotal += total
 			totalQty += it.Qty
 
+			hargaModal := 0.0
+			if b.HargaModal != nil {
+				hargaModal, _ = strconv.ParseFloat(*b.HargaModal, 64)
+			}
+
 			detail := repository.PenjualanDetail{
 				IDToko: tokoId, IDPenjualan: header.ID, KdTansaksiJual: &kd,
-				IDBarang: it.IDBarang, HargaModal: "0",
+				IDBarang: it.IDBarang, HargaModal: fmtFixed2(hargaModal),
 				HargaJual: fmtFixed2(harga), Qty: it.Qty, Disc: disc,
 				HargaDisc: fmtFixed2(hargaDisc), TotalHargaJual: fmtFixed2(total),
 				NamaPengguna: &g.Grup, TglWaktuInput: now,
@@ -210,7 +217,7 @@ func (h *Handler) PenjualanPost(c *gin.Context) {
 
 type errBarang struct{ msg string }
 
-func (e errBarang) Error() string { return e.msg }
+func (e errBarang) Error() string   { return e.msg }
 func errBarangTidak(m string) error { return errBarang{msg: m} }
 
 func (h *Handler) PenjualanGet(c *gin.Context) {
@@ -315,10 +322,10 @@ func (h *Handler) PenjualanDelete(c *gin.Context) {
 /* ---------- Pembelian ---------- */
 
 type itemBeli struct {
-	IDBarang int64    `json:"idBarang"`
-	Qty      int      `json:"qty"`
+	IDBarang  int64    `json:"idBarang"`
+	Qty       int      `json:"qty"`
 	HargaBeli *float64 `json:"hargaBeli"`
-	Disc     *int     `json:"disc"`
+	Disc      *int     `json:"disc"`
 }
 
 type bodyBeli struct {
@@ -383,7 +390,7 @@ func (h *Handler) PembelianPost(c *gin.Context) {
 			IDToko: tokoId, KdTansaksiBeli: kd, TglWktTransaksi: now,
 			Deskripsi: ptrNilEmpty(deskripsi), IDSuplier: in.IDSuplier,
 			UsernameTransaksi: &g.Grup,
-			SubTotal: "0.00", YangDibayar: "0.00", Kembalian: "0.00", // default Node
+			SubTotal:          "0.00", YangDibayar: "0.00", Kembalian: "0.00", // default Node
 		}
 		if err := tx.Create(&header).Error; err != nil {
 			return err
@@ -452,8 +459,8 @@ func (h *Handler) PembelianPost(c *gin.Context) {
 
 		if err := tx.Model(&repository.Pembelian{}).Where("id = ?", header.ID).
 			Updates(map[string]any{
-				"total_qty":   totalQty,
-				"sub_total":   fmtFixed2(subTotal),
+				"total_qty":    totalQty,
+				"sub_total":    fmtFixed2(subTotal),
 				"yang_dibayar": fmtFixed2(subTotal),
 			}).Error; err != nil {
 			return err
@@ -702,4 +709,5 @@ func sOrZero(p *string) string {
 }
 
 func logErr(err error) { /* console.error ekuivalen — biar tidak spam default logger */ _ = err }
+
 var _ = time.Now

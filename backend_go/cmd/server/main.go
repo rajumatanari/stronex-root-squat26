@@ -133,6 +133,12 @@ func main() {
 	r.PUT("/api/setting-harga", h.SettingHargaPut)
 	r.PATCH("/api/setting-harga", h.SettingHargaPatch)
 
+	/* ---------- biaya operasional ---------- */
+	r.GET("/api/pengeluaran", h.PengeluaranGet)
+	r.POST("/api/pengeluaran", h.PengeluaranPost)
+	r.PATCH("/api/pengeluaran", h.PengeluaranPatch)
+	r.DELETE("/api/pengeluaran", h.PengeluaranDelete)
+
 	/* ---------- laporan ---------- */
 	r.GET("/api/laporan/:jenis", h.LaporanGet)
 	r.GET("/api/laporan/histori-print", h.HistoriPrintGet)

@@ -27,6 +27,10 @@ interface LaporanResponse {
   ringkasan: { harian: number; bulanan: number; tahunan: number; seluruhnya: number };
   trenBulanan: Array<{ label: string; nilai: number }>;
   daftar: DaftarRow[];
+  totalPeriode: number;
+  jumlahTransaksi: number;
+  qtyPeriode: number;
+  daftarTerbatas: boolean;
   identitas: string | null;
   dibuatPada: string;
 }
@@ -111,7 +115,14 @@ export default function LaporanTransaksi({ jenis, menuCode, kasir }: LaporanTran
         qty: d.totalQty,
         total: parseFloat(d.subTotal),
       }));
-      const totalPeriode = baris.reduce((a, b) => a + b.total, 0);
+      // Total & jumlah transaksi periode berasal dari agregasi SQL di backend,
+      // bukan penjumlahan daftar yang dibatasi 300 baris.
+      const totalPeriode =
+        typeof data.totalPeriode === "number"
+          ? data.totalPeriode
+          : baris.reduce((a, b) => a + b.total, 0);
+      const jumlahTrx =
+        typeof data.jumlahTransaksi === "number" ? data.jumlahTransaksi : baris.length;
 
       setDataCetak({
         jenisLabel,
@@ -124,8 +135,11 @@ export default function LaporanTransaksi({ jenis, menuCode, kasir }: LaporanTran
         dicetakOleh: kasir,
         kodePrint: json.data.kode,
         totalPeriode,
-        jumlahTrx: baris.length,
+        jumlahTrx,
         baris,
+        catatan: data.daftarTerbatas
+          ? `Detail tabel dibatasi ${baris.length} transaksi terbaru, sedangkan total di atas dihitung dari seluruh ${jumlahTrx} transaksi periode.`
+          : undefined,
       });
       setCetakOpen(true);
     } catch {
@@ -190,6 +204,13 @@ export default function LaporanTransaksi({ jenis, menuCode, kasir }: LaporanTran
       <h3 className="pt-2 font-heading text-lg font-semibold">
         Detail Transaksi Periode Terpilih
       </h3>
+      {data && data.daftarTerbatas && (
+        <p className="rounded-xl border border-amber-300/60 bg-amber-50/70 px-4 py-3 text-xs text-amber-800 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-300">
+          <i className="fa-solid fa-circle-info mr-1.5" aria-hidden="true" />
+          Menampilkan {data.daftar.length} transaksi terbaru dari {data.jumlahTransaksi} transaksi
+          pada periode ini. Total PDF tetap dihitung dari seluruh transaksi periode.
+        </p>
+      )}
       {isPending || !data ? (
         <SkeletonTable rows={6} cols={5} />
       ) : data.daftar.length === 0 ? (

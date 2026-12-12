@@ -625,6 +625,38 @@ INSERT INTO `outlixa_pembelian_detail` VALUES
 UNLOCK TABLES;
 
 --
+-- Table structure for table `outlixa_pengeluaran`
+--
+
+DROP TABLE IF EXISTS `outlixa_pengeluaran`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `outlixa_pengeluaran` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `id_toko` bigint(20) NOT NULL,
+  `tanggal` date NOT NULL,
+  `kategori` varchar(20) NOT NULL,
+  `nominal` decimal(14,2) NOT NULL DEFAULT 0.00,
+  `keterangan` varchar(255) DEFAULT NULL,
+  `metode_bayar` varchar(20) NOT NULL DEFAULT 'TUNAI',
+  `nama_pengguna` varchar(50) DEFAULT NULL,
+  `tgl_wkt_input` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_pengeluaran_toko_tgl` (`id_toko`,`tanggal`),
+  CONSTRAINT `fk_pengeluaran_toko` FOREIGN KEY (`id_toko`) REFERENCES `saas_toko` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `outlixa_pengeluaran`
+--
+
+LOCK TABLES `outlixa_pengeluaran` WRITE;
+/*!40000 ALTER TABLE `outlixa_pengeluaran` DISABLE KEYS */;
+/*!40000 ALTER TABLE `outlixa_pengeluaran` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `outlixa_pengguna`
 --
 
@@ -1044,7 +1076,7 @@ CREATE TABLE `saas_menu` (
   UNIQUE KEY `uq_menu_kode` (`kode`),
   KEY `fk_menu_parent` (`parent_id`),
   CONSTRAINT `fk_menu_parent` FOREIGN KEY (`parent_id`) REFERENCES `saas_menu` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=23 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1055,23 +1087,27 @@ LOCK TABLES `saas_menu` WRITE;
 /*!40000 ALTER TABLE `saas_menu` DISABLE KEYS */;
 INSERT INTO `saas_menu` VALUES
 (1,'nav_dashboard','Dashboard','fa-solid fa-house','/pos/dashboard',NULL,1,1),
-(2,'nav_barang','Barang','fa-solid fa-boxes-stacked','/pos/barang',NULL,2,1),
-(3,'nav_kategori_barang','Kategori Barang','fa-solid fa-tags','/pos/kategori',NULL,3,1),
-(4,'nav_satuan','Satuan','fa-solid fa-layer-group','/pos/satuan',NULL,4,1),
-(5,'nav_supplier','Supplier','fa-solid fa-truck','/pos/supplier',NULL,5,1),
-(6,'nav_setting_harga','Setting Harga','fa-solid fa-coins','/pos/setting-harga',NULL,6,1),
-(7,'nav_penjualan','Penjualan','fa-solid fa-cart-shopping','/pos/penjualan',NULL,7,1),
-(8,'nav_pembelian','Pembelian','fa-solid fa-bag-shopping','/pos/pembelian',NULL,8,1),
-(9,'laporan','Laporan','fa-solid fa-chart-line',NULL,NULL,9,1),
+(2,'nav_barang','Barang','fa-solid fa-boxes-stacked','/pos/barang',20,1,1),
+(3,'nav_kategori_barang','Kategori Barang','fa-solid fa-tags','/pos/kategori',20,2,1),
+(4,'nav_satuan','Satuan','fa-solid fa-layer-group','/pos/satuan',20,3,1),
+(5,'nav_supplier','Supplier','fa-solid fa-truck','/pos/supplier',20,4,1),
+(6,'nav_setting_harga','Setting Harga','fa-solid fa-coins','/pos/setting-harga',20,5,1),
+(7,'nav_penjualan','Penjualan','fa-solid fa-cart-shopping','/pos/penjualan',19,1,1),
+(8,'nav_pembelian','Pembelian','fa-solid fa-bag-shopping','/pos/pembelian',19,2,1),
+(9,'laporan','Laporan & Keuangan','fa-solid fa-chart-line',NULL,NULL,4,1),
 (10,'nav_laporan_penjualan','Laporan Penjualan','fa-solid fa-file-pdf','/pos/laporan/penjualan',9,1,1),
 (11,'nav_laporan_pembelian','Laporan Pembelian','fa-solid fa-file-invoice-dollar','/pos/laporan/pembelian',9,2,1),
-(12,'pengaturan','Pengaturan','fa-solid fa-gear',NULL,NULL,10,1),
+(12,'pengaturan','Pengaturan','fa-solid fa-gear',NULL,NULL,5,1),
 (13,'nav_identitas','Identitas Toko','fa-solid fa-id-card','/pos/identitas',12,1,1),
-(14,'nav_menu','Manajemen Menu','fa-solid fa-list-check','/pos/menu',12,2,1),
-(15,'nav_pengguna','Pengguna','fa-solid fa-users','/pos/pengguna',12,3,1),
-(16,'nav_hak_akses','Hak Akses','fa-solid fa-user-shield','/pos/hak-akses',12,4,1),
-(17,'nav_billing','Billing & Langganan','fa-solid fa-wallet','/pos/billing',NULL,11,1),
-(18,'nav_profile','Profile','fa-solid fa-user-gear','/pos/profile',NULL,12,1);
+(14,'nav_menu','Manajemen Menu','fa-solid fa-list-check','/pos/menu',12,4,1),
+(15,'nav_pengguna','Pengguna','fa-solid fa-users','/pos/pengguna',12,2,1),
+(16,'nav_hak_akses','Hak Akses','fa-solid fa-user-shield','/pos/hak-akses',12,3,1),
+(17,'nav_billing','Billing & Langganan','fa-solid fa-wallet','/pos/billing',12,5,1),
+(18,'nav_profile','Profile','fa-solid fa-user-gear','/pos/profile',NULL,6,1),
+(19,'transaksi','Transaksi','fa-solid fa-arrow-right-arrow-left',NULL,NULL,2,1),
+(20,'produk','Produk & Stok','fa-solid fa-box-open',NULL,NULL,3,1),
+(21,'nav_laporan_laba_rugi','Laporan Laba Rugi','fa-solid fa-chart-pie','/pos/laporan/laba-rugi',9,3,1),
+(22,'nav_pengeluaran','Biaya Operasional','fa-solid fa-money-bill-wave','/pos/pengeluaran',9,4,1);
 /*!40000 ALTER TABLE `saas_menu` ENABLE KEYS */;
 UNLOCK TABLES;
 

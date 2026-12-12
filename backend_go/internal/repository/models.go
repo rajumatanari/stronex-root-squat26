@@ -57,32 +57,32 @@ type SaasToko struct {
 func (SaasToko) TableName() string { return "saas_toko" }
 
 type SaasLangganan struct {
-	ID          int64  `gorm:"column:id;primaryKey" json:"id"`
-	IDToko      int64  `gorm:"column:id_toko" json:"idToko"`
-	IDPaket     int64  `gorm:"column:id_paket" json:"idPaket"`
+	ID          int64         `gorm:"column:id;primaryKey" json:"id"`
+	IDToko      int64         `gorm:"column:id_toko" json:"idToko"`
+	IDPaket     int64         `gorm:"column:id_paket" json:"idPaket"`
 	TglMulai    timeutil.DATE `gorm:"column:tgl_mulai" json:"tglMulai"`
 	TglBerakhir timeutil.DATE `gorm:"column:tgl_berakhir" json:"tglBerakhir"`
-	Status      string `gorm:"column:status" json:"status"`
+	Status      string        `gorm:"column:status" json:"status"`
 }
 
 func (SaasLangganan) TableName() string { return "saas_langganan" }
 
 type SaasInvoice struct {
-	ID               int64       `gorm:"column:id;primaryKey" json:"id"`
-	NomorInvoice     string      `gorm:"column:nomor_invoice" json:"nomorInvoice"`
-	IDToko           int64       `gorm:"column:id_toko" json:"idToko"`
-	IDLangganan      *int64      `gorm:"column:id_langganan" json:"idLangganan"`
-	Periode          string      `gorm:"column:periode" json:"periode"`
-	Jumlah           string      `gorm:"column:jumlah;type:decimal(12,2)" json:"jumlah"`
-	Total            string      `gorm:"column:total;type:decimal(12,2)" json:"total"`
-	Status           string      `gorm:"column:status" json:"status"`
+	ID               int64         `gorm:"column:id;primaryKey" json:"id"`
+	NomorInvoice     string        `gorm:"column:nomor_invoice" json:"nomorInvoice"`
+	IDToko           int64         `gorm:"column:id_toko" json:"idToko"`
+	IDLangganan      *int64        `gorm:"column:id_langganan" json:"idLangganan"`
+	Periode          string        `gorm:"column:periode" json:"periode"`
+	Jumlah           string        `gorm:"column:jumlah;type:decimal(12,2)" json:"jumlah"`
+	Total            string        `gorm:"column:total;type:decimal(12,2)" json:"total"`
+	Status           string        `gorm:"column:status" json:"status"`
 	JatuhTempo       timeutil.DATE `gorm:"column:jatuh_tempo" json:"jatuhTempo"`
-	MetodeBayar      *string     `gorm:"column:metode_pembayaran" json:"metodePembayaran"`
-	BuktiBayaran     *string     `gorm:"column:bukti_bayaran" json:"buktiBayaran"`
-	DiverifikasiOleh *int64      `gorm:"column:diverifikasi_oleh" json:"diverifikasiOleh"`
-	VerifiedAt       timeutil.DT `gorm:"column:verified_at" json:"verifiedAt"`
-	Catatan          *string     `gorm:"column:catatan" json:"catatan"`
-	DibuatPada       timeutil.DT `gorm:"column:dibuat_pada" json:"dibuatPada"`
+	MetodeBayar      *string       `gorm:"column:metode_pembayaran" json:"metodePembayaran"`
+	BuktiBayaran     *string       `gorm:"column:bukti_bayaran" json:"buktiBayaran"`
+	DiverifikasiOleh *int64        `gorm:"column:diverifikasi_oleh" json:"diverifikasiOleh"`
+	VerifiedAt       timeutil.DT   `gorm:"column:verified_at" json:"verifiedAt"`
+	Catatan          *string       `gorm:"column:catatan" json:"catatan"`
+	DibuatPada       timeutil.DT   `gorm:"column:dibuat_pada" json:"dibuatPada"`
 }
 
 func (SaasInvoice) TableName() string { return "saas_invoice" }
@@ -121,14 +121,14 @@ type SaasLogAktivitas struct {
 func (SaasLogAktivitas) TableName() string { return "saas_log_aktivitas" }
 
 type SaasMenu struct {
-	ID       int64  `gorm:"column:id;primaryKey" json:"id"`
-	Kode     string `gorm:"column:kode" json:"kode"`
-	Label    string `gorm:"column:label" json:"label"`
-	Ikon     string `gorm:"column:ikon" json:"ikon"`
+	ID       int64   `gorm:"column:id;primaryKey" json:"id"`
+	Kode     string  `gorm:"column:kode" json:"kode"`
+	Label    string  `gorm:"column:label" json:"label"`
+	Ikon     string  `gorm:"column:ikon" json:"ikon"`
 	URL      *string `gorm:"column:url" json:"url"`
-	ParentID *int64 `gorm:"column:parent_id" json:"parentId"`
-	Urutan   int    `gorm:"column:urutan" json:"urutan"`
-	Aktif    bool   `gorm:"column:aktif" json:"aktif"`
+	ParentID *int64  `gorm:"column:parent_id" json:"parentId"`
+	Urutan   int     `gorm:"column:urutan" json:"urutan"`
+	Aktif    bool    `gorm:"column:aktif" json:"aktif"`
 }
 
 func (SaasMenu) TableName() string { return "saas_menu" }
@@ -173,12 +173,12 @@ type GrupHakAkses struct {
 func (GrupHakAkses) TableName() string { return "outlixa_grup_pengguna_hak_akses" }
 
 type Identitas struct {
-	ID      int64   `gorm:"column:id;primaryKey" json:"id"`
-	IDToko  int64   `gorm:"column:id_toko" json:"idToko"`
-	Namatoko string `gorm:"column:namatoko" json:"namatoko"`
-	Alamattoko *string `gorm:"column:alamattoko" json:"alamattoko"`
-	Nomortelptoko *string `gorm:"column:nomortelptoko" json:"nomortelptoko"`
-	Nomorwaowner *string `gorm:"column:nomorwaowner" json:"nomorwaowner"`
+	ID               int64   `gorm:"column:id;primaryKey" json:"id"`
+	IDToko           int64   `gorm:"column:id_toko" json:"idToko"`
+	Namatoko         string  `gorm:"column:namatoko" json:"namatoko"`
+	Alamattoko       *string `gorm:"column:alamattoko" json:"alamattoko"`
+	Nomortelptoko    *string `gorm:"column:nomortelptoko" json:"nomortelptoko"`
+	Nomorwaowner     *string `gorm:"column:nomorwaowner" json:"nomorwaowner"`
 	Alamatemailowner *string `gorm:"column:alamatemailowner" json:"alamatemailowner"`
 }
 
@@ -269,12 +269,12 @@ type Supplier struct {
 func (Supplier) TableName() string { return "outlixa_supplier" }
 
 type Penyetokkan struct {
-	ID            int64       `gorm:"column:id;primaryKey" json:"id"`
-	IDToko        int64       `gorm:"column:id_toko" json:"idToko"`
-	KdPenyetokkan string      `gorm:"column:kd_penyetokkan" json:"kdPenyetokkan"`
-	TglWktNyetok  timeutil.DT `gorm:"column:tgl_wkt_nyetok" json:"tglWktNyetok"`
-	UsernameNyetok *string    `gorm:"column:username_nyetok" json:"usernameNyetok"`
-	TotalInputan  int         `gorm:"column:total_inputan_nyetok" json:"totalInputanNyetok"`
+	ID             int64       `gorm:"column:id;primaryKey" json:"id"`
+	IDToko         int64       `gorm:"column:id_toko" json:"idToko"`
+	KdPenyetokkan  string      `gorm:"column:kd_penyetokkan" json:"kdPenyetokkan"`
+	TglWktNyetok   timeutil.DT `gorm:"column:tgl_wkt_nyetok" json:"tglWktNyetok"`
+	UsernameNyetok *string     `gorm:"column:username_nyetok" json:"usernameNyetok"`
+	TotalInputan   int         `gorm:"column:total_inputan_nyetok" json:"totalInputanNyetok"`
 }
 
 func (Penyetokkan) TableName() string { return "outlixa_penyetokkan" }
@@ -364,38 +364,54 @@ type PembelianDetail struct {
 
 func (PembelianDetail) TableName() string { return "outlixa_pembelian_detail" }
 
+/* ---------- Biaya Operasional ---------- */
+
+type Pengeluaran struct {
+	ID           int64         `gorm:"column:id;primaryKey" json:"id"`
+	IDToko       int64         `gorm:"column:id_toko" json:"idToko"`
+	Tanggal      timeutil.DATE `gorm:"column:tanggal" json:"tanggal"`
+	Kategori     string        `gorm:"column:kategori" json:"kategori"`
+	Nominal      string        `gorm:"column:nominal;type:decimal(14,2)" json:"nominal"`
+	Keterangan   *string       `gorm:"column:keterangan" json:"keterangan"`
+	MetodeBayar  string        `gorm:"column:metode_bayar" json:"metodeBayar"`
+	NamaPengguna *string       `gorm:"column:nama_pengguna" json:"namaPengguna"`
+	TglWktInput  timeutil.DT   `gorm:"column:tgl_wkt_input" json:"tglWktInput"`
+}
+
+func (Pengeluaran) TableName() string { return "outlixa_pengeluaran" }
+
 /* ---------- Histori Print ---------- */
 
 type HistoriPrintPemasukan struct {
-	ID            int64       `gorm:"column:id;primaryKey" json:"id"`
-	IDToko        int64       `gorm:"column:id_toko" json:"idToko"`
-	KdPrintMasuk  string      `gorm:"column:kd_print_masuk" json:"kdPrintMasuk"`
-	TglWktPrint   timeutil.DT `gorm:"column:tgl_wkt_print" json:"tglWktPrint"`
-	UsernamePrint *string     `gorm:"column:username_print" json:"usernamePrint"`
-	DariTanggal   timeutil.DATE  `gorm:"column:dari_tanggal" json:"dariTanggal"`
-	SampaiTanggal timeutil.DATE  `gorm:"column:sampai_tanggal" json:"sampaiTanggal"`
+	ID            int64         `gorm:"column:id;primaryKey" json:"id"`
+	IDToko        int64         `gorm:"column:id_toko" json:"idToko"`
+	KdPrintMasuk  string        `gorm:"column:kd_print_masuk" json:"kdPrintMasuk"`
+	TglWktPrint   timeutil.DT   `gorm:"column:tgl_wkt_print" json:"tglWktPrint"`
+	UsernamePrint *string       `gorm:"column:username_print" json:"usernamePrint"`
+	DariTanggal   timeutil.DATE `gorm:"column:dari_tanggal" json:"dariTanggal"`
+	SampaiTanggal timeutil.DATE `gorm:"column:sampai_tanggal" json:"sampaiTanggal"`
 }
 
 func (HistoriPrintPemasukan) TableName() string { return "outlixa_historiprint_pemasukan" }
 
 type HistoriPrintPengeluaran struct {
-	ID            int64       `gorm:"column:id;primaryKey" json:"id"`
-	IDToko        int64       `gorm:"column:id_toko" json:"idToko"`
-	KdPrintKeluar string      `gorm:"column:kd_print_keluar" json:"kdPrintKeluar"`
-	TglWktPrint   timeutil.DT `gorm:"column:tgl_wkt_print" json:"tglWktPrint"`
-	UsernamePrint *string     `gorm:"column:username_print" json:"usernamePrint"`
-	DariTanggal   timeutil.DATE  `gorm:"column:dari_tanggal" json:"dariTanggal"`
-	SampaiTanggal timeutil.DATE  `gorm:"column:sampai_tanggal" json:"sampaiTanggal"`
+	ID            int64         `gorm:"column:id;primaryKey" json:"id"`
+	IDToko        int64         `gorm:"column:id_toko" json:"idToko"`
+	KdPrintKeluar string        `gorm:"column:kd_print_keluar" json:"kdPrintKeluar"`
+	TglWktPrint   timeutil.DT   `gorm:"column:tgl_wkt_print" json:"tglWktPrint"`
+	UsernamePrint *string       `gorm:"column:username_print" json:"usernamePrint"`
+	DariTanggal   timeutil.DATE `gorm:"column:dari_tanggal" json:"dariTanggal"`
+	SampaiTanggal timeutil.DATE `gorm:"column:sampai_tanggal" json:"sampaiTanggal"`
 }
 
 func (HistoriPrintPengeluaran) TableName() string { return "outlixa_historiprint_pengeluaran" }
 
 type HistoriPrintGantiShift struct {
-	ID             int64       `gorm:"column:id;primaryKey" json:"id"`
-	IDToko         int64       `gorm:"column:id_toko" json:"idToko"`
-	KdPrintShift   string      `gorm:"column:kd_print_ganti_shift" json:"kdPrintGantiShift"`
-	TglWktPrint    timeutil.DT `gorm:"column:tgl_wkt_print" json:"tglWktPrint"`
-	UsernamePrint  *string     `gorm:"column:username_print" json:"usernamePrint"`
+	ID            int64       `gorm:"column:id;primaryKey" json:"id"`
+	IDToko        int64       `gorm:"column:id_toko" json:"idToko"`
+	KdPrintShift  string      `gorm:"column:kd_print_ganti_shift" json:"kdPrintGantiShift"`
+	TglWktPrint   timeutil.DT `gorm:"column:tgl_wkt_print" json:"tglWktPrint"`
+	UsernamePrint *string     `gorm:"column:username_print" json:"usernamePrint"`
 }
 
 func (HistoriPrintGantiShift) TableName() string { return "outlixa_historiprint_gantishift" }

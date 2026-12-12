@@ -16,6 +16,8 @@ export interface DataCetakLaporan {
   totalPeriode: number;
   jumlahTrx: number;
   baris: Array<{ tgl: string; kode: string; pihak: string; qty: number; total: number }>;
+  /** Catatan bila tabel detail dibatasi (total tetap dari seluruh periode). */
+  catatan?: string;
 }
 
 /** Layout cetak laporan (PDF via print CSS) + QR Code verifikasi. */
@@ -58,6 +60,10 @@ export default function CetakLaporan({ data }: { data: DataCetakLaporan }) {
         <p>Oleh : {data.dicetakOleh}</p>
         <p>Jumlah Transaksi : {data.jumlahTrx}</p>
       </div>
+
+      {data.catatan && (
+        <p className="mt-2 text-[10px] italic text-gray-600">{data.catatan}</p>
+      )}
 
       {/* Tabel transaksi */}
       <table className="mt-4 w-full border-collapse text-[11px]">

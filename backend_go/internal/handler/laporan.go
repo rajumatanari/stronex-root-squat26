@@ -23,6 +23,10 @@ func (h *Handler) LaporanGet(c *gin.Context) {
 	tokoId := *p.TokoID
 
 	jenis := c.Param("jenis")
+	if jenis == "laba-rugi" {
+		h.LaporanLabaRugi(c)
+		return
+	}
 	if jenis != "penjualan" && jenis != "pembelian" {
 		c.JSON(http.StatusBadRequest, gin.H{"ok": false, "pesan": "Jenis laporan tidak dikenal."})
 		return
@@ -63,11 +67,20 @@ func (h *Handler) LaporanGet(c *gin.Context) {
 	}
 
 	harian, err := totalAntara(tu.StartOfWibDay(sekarang), tu.EndOfWibDay(sekarang))
-	if err != nil { h.internalError(c, err); return }
+	if err != nil {
+		h.internalError(c, err)
+		return
+	}
 	bulanan, err := totalAntara(tu.StartOfWibMonth(sekarang), tu.EndOfWibDayMonthly(sekarang))
-	if err != nil { h.internalError(c, err); return }
+	if err != nil {
+		h.internalError(c, err)
+		return
+	}
 	tahunan, err := totalAntara(tu.StartOfWibYear(sekarang), tu.EndOfWibYear(sekarang))
-	if err != nil { h.internalError(c, err); return }
+	if err != nil {
+		h.internalError(c, err)
+		return
+	}
 
 	var semua []struct {
 		T string `gorm:"column:t"`
@@ -81,8 +94,8 @@ func (h *Handler) LaporanGet(c *gin.Context) {
 
 	/* ---- Tren 12 bulan terakhir ---- */
 	var rows12 []struct {
-		Tgl   tu.DT   `gorm:"column:tgl"`
-		Total string  `gorm:"column:total"`
+		Tgl   tu.DT  `gorm:"column:tgl"`
+		Total string `gorm:"column:total"`
 	}
 	awal12 := tu.StartOfWibMonthMinus(sekarang, 11)
 	if err := h.DB.Table(tabel).Select(kolomTgl+" AS tgl, "+kolomTotal+" AS total").
@@ -144,20 +157,35 @@ func (h *Handler) LaporanGet(c *gin.Context) {
 		}
 	}
 
+	// Total periode WAJIB dari agregasi SQL, bukan penjumlahan daftar yang
+	// dibatasi 300 baris. Dipakai oleh ringkasan cetak PDF.
+	var agregat struct {
+		Total  string `gorm:"column:total"`
+		Jumlah int64  `gorm:"column:jumlah"`
+		Qty    int64  `gorm:"column:qty"`
+	}
+	if err := h.DB.Table(tabel).
+		Select("coalesce(sum("+kolomTotal+"),0) AS total, count(*) AS jumlah, coalesce(sum(total_qty),0) AS qty").
+		Where(kondisi, args...).Scan(&agregat).Error; err != nil {
+		h.internalError(c, err)
+		return
+	}
+	totalPeriode, _ := parseFloatZero(agregat.Total)
+
 	type daftarRow struct {
-		ID       int64       `gorm:"column:id"`
-		Kode     string      `gorm:"column:kode"`
-		Tgl      tu.DT       `gorm:"column:tgl"`
-		TotalQty int         `gorm:"column:totalQty"`
-		SubTotal string      `gorm:"column:subTotal"`
-		Pihak    *string     `gorm:"column:pihak"`
+		ID       int64   `gorm:"column:id"`
+		Kode     string  `gorm:"column:kode"`
+		Tgl      tu.DT   `gorm:"column:tgl"`
+		TotalQty int     `gorm:"column:totalQty"`
+		SubTotal string  `gorm:"column:subTotal"`
+		Pihak    *string `gorm:"column:pihak"`
 	}
 	var daftarRaw []daftarRow
 	orderKolom := kolomTgl
 	if isJual {
 		err = h.DB.Table("outlixa_penjualan").
 			Select("id, kd_tansaksi_jual AS kode, tgl_wkt_transaksi AS tgl, total_qty AS totalQty, sub_total AS subTotal, jenis_pembayaran AS pihak").
-			Where(kondisi, args...).Order(orderKolom+" DESC").Limit(300).Find(&daftarRaw).Error
+			Where(kondisi, args...).Order(orderKolom + " DESC").Limit(300).Find(&daftarRaw).Error
 	} else {
 		err = h.DB.Table("outlixa_pembelian").
 			Select("outlixa_pembelian.id AS id, outlixa_pembelian.kd_tansaksi_beli AS kode, outlixa_pembelian.tgl_wkt_transaksi AS tgl, "+
@@ -201,11 +229,15 @@ func (h *Handler) LaporanGet(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{
 		"ok": true,
 		"data": gin.H{
-			"ringkasan": gin.H{"harian": harian, "bulanan": bulanan, "tahunan": tahunan, "seluruhnya": seluruhnya},
-			"trenBulanan": trenBulanan,
-			"daftar":      daftar,
-			"identitas":   namaIdent,
-			"dibuatPada":  tu.FormatWibDDMMYYYYHHmm(sekarang),
+			"ringkasan":       gin.H{"harian": harian, "bulanan": bulanan, "tahunan": tahunan, "seluruhnya": seluruhnya},
+			"trenBulanan":     trenBulanan,
+			"daftar":          daftar,
+			"totalPeriode":    totalPeriode,
+			"jumlahTransaksi": agregat.Jumlah,
+			"qtyPeriode":      agregat.Qty,
+			"daftarTerbatas":  agregat.Jumlah > int64(len(daftarRaw)),
+			"identitas":       namaIdent,
+			"dibuatPada":      tu.FormatWibDDMMYYYYHHmm(sekarang),
 		},
 	})
 }
@@ -257,8 +289,8 @@ func (h *Handler) HistoriPrintGet(c *gin.Context) {
 }
 
 type inHistPrint struct {
-	Jenis        string `json:"jenis"`
-	DariTanggal  string `json:"dariTanggal"`
+	Jenis         string `json:"jenis"`
+	DariTanggal   string `json:"dariTanggal"`
 	SampaiTanggal string `json:"sampaiTanggal"`
 }
 

@@ -717,6 +717,35 @@ export const outlixaPembelianDetail = mysqlTable(
   ],
 );
 
+/* ---------- Biaya Operasional ---------- */
+
+export const outlixaPengeluaran = mysqlTable(
+  "outlixa_pengeluaran",
+  {
+    id: bigint("id", { mode: "number" }).autoincrement().primaryKey(),
+    idToko: bigint("id_toko", { mode: "number" }).notNull(),
+    tanggal: date("tanggal", { mode: "string" }).notNull(),
+    kategori: varchar("kategori", { length: 20 }).notNull(),
+    nominal: decimal("nominal", { precision: 14, scale: 2 })
+      .notNull()
+      .default("0"),
+    keterangan: varchar("keterangan", { length: 255 }),
+    metodeBayar: varchar("metode_bayar", { length: 20 })
+      .notNull()
+      .default("TUNAI"),
+    namaPengguna: varchar("nama_pengguna", { length: 50 }),
+    tglWktInput: datetime("tgl_wkt_input"),
+  },
+  (t) => [
+    index("idx_pengeluaran_toko_tgl").on(t.idToko, t.tanggal),
+    foreignKey({
+      name: "fk_pengeluaran_toko",
+      columns: [t.idToko],
+      foreignColumns: [saasToko.id],
+    }),
+  ],
+);
+
 /* ---------- Histori Print ---------- */
 
 const historiPrintCols = {
@@ -794,4 +823,5 @@ export type Pengguna = typeof outlixaPengguna.$inferSelect;
 export type Barang = typeof outlixaBarang.$inferSelect;
 export type Penjualan = typeof outlixaPenjualan.$inferSelect;
 export type Pembelian = typeof outlixaPembelian.$inferSelect;
+export type Pengeluaran = typeof outlixaPengeluaran.$inferSelect;
 export type Supplier = typeof outlixaSupplier.$inferSelect;

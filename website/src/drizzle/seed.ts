@@ -43,6 +43,8 @@ export const MENU_CODES = [
   "nav_hapus_pembelian",
   "nav_laporan_pembelian",
   "nav_laporan_penjualan",
+  "nav_laporan_laba_rugi",
+  "nav_pengeluaran",
   "nav_import_db",
   "nav_reset_data",
   "nav_export_db",
@@ -57,34 +59,58 @@ interface MenuDef {
   anak?: Array<{ kode: string; label: string; ikon: string; url: string }>;
 }
 
-/** Struktur menu & submenu sidebar — datanya dari tabel saas_menu. */
+/** Struktur menu & submenu sidebar — datanya dari tabel saas_menu.
+ *  Pengelompokan mengikuti kegunaan:
+ *  - Dashboard: ringkasan
+ *  - Transaksi: Penjualan, Pembelian
+ *  - Produk & Stok: master barang, kategori, satuan, supplier, setting harga
+ *  - Laporan & Keuangan: laporan penjualan/pembelian/laba rugi + biaya operasional
+ *  - Pengaturan: identitas toko, pengguna, hak akses, menu, billing
+ *  - Profile: akun pengguna yang sedang login
+ */
 export const MENU_TREE: MenuDef[] = [
   { kode: "nav_dashboard", label: "Dashboard", ikon: "fa-solid fa-house", url: "/pos/dashboard" },
-  { kode: "nav_barang", label: "Barang", ikon: "fa-solid fa-boxes-stacked", url: "/pos/barang" },
-  { kode: "nav_kategori_barang", label: "Kategori Barang", ikon: "fa-solid fa-tags", url: "/pos/kategori" },
-  { kode: "nav_satuan", label: "Satuan", ikon: "fa-solid fa-layer-group", url: "/pos/satuan" },
-  { kode: "nav_supplier", label: "Supplier", ikon: "fa-solid fa-truck", url: "/pos/supplier" },
-  { kode: "nav_setting_harga", label: "Setting Harga", ikon: "fa-solid fa-coins", url: "/pos/setting-harga" },
-  { kode: "nav_penjualan", label: "Penjualan", ikon: "fa-solid fa-cart-shopping", url: "/pos/penjualan" },
-  { kode: "nav_pembelian", label: "Pembelian", ikon: "fa-solid fa-bag-shopping", url: "/pos/pembelian" },
+  {
+    kode: "transaksi",
+    label: "Transaksi",
+    ikon: "fa-solid fa-arrow-right-arrow-left",
+    anak: [
+      { kode: "nav_penjualan", label: "Penjualan", ikon: "fa-solid fa-cart-shopping", url: "/pos/penjualan" },
+      { kode: "nav_pembelian", label: "Pembelian", ikon: "fa-solid fa-bag-shopping", url: "/pos/pembelian" },
+    ],
+  },
+  {
+    kode: "produk",
+    label: "Produk & Stok",
+    ikon: "fa-solid fa-box-open",
+    anak: [
+      { kode: "nav_barang", label: "Barang", ikon: "fa-solid fa-boxes-stacked", url: "/pos/barang" },
+      { kode: "nav_kategori_barang", label: "Kategori Barang", ikon: "fa-solid fa-tags", url: "/pos/kategori" },
+      { kode: "nav_satuan", label: "Satuan", ikon: "fa-solid fa-layer-group", url: "/pos/satuan" },
+      { kode: "nav_supplier", label: "Supplier", ikon: "fa-solid fa-truck", url: "/pos/supplier" },
+      { kode: "nav_setting_harga", label: "Setting Harga", ikon: "fa-solid fa-coins", url: "/pos/setting-harga" },
+    ],
+  },
   {
     kode: "laporan",
-    label: "Laporan",
+    label: "Laporan & Keuangan",
     ikon: "fa-solid fa-chart-line",
     anak: [
       { kode: "nav_laporan_penjualan", label: "Laporan Penjualan", ikon: "fa-solid fa-file-pdf", url: "/pos/laporan/penjualan" },
       { kode: "nav_laporan_pembelian", label: "Laporan Pembelian", ikon: "fa-solid fa-file-invoice-dollar", url: "/pos/laporan/pembelian" },
+      { kode: "nav_laporan_laba_rugi", label: "Laporan Laba Rugi", ikon: "fa-solid fa-chart-pie", url: "/pos/laporan/laba-rugi" },
+      { kode: "nav_pengeluaran", label: "Biaya Operasional", ikon: "fa-solid fa-money-bill-wave", url: "/pos/pengeluaran" },
     ],
   },
   {
     kode: "pengaturan",
-    label: "Manajemen Toko",
-    ikon: "fa-solid fa-store",
+    label: "Pengaturan",
+    ikon: "fa-solid fa-gear",
     anak: [
       { kode: "nav_identitas", label: "Identitas Toko", ikon: "fa-solid fa-id-card", url: "/pos/identitas" },
-      { kode: "nav_menu", label: "Manajemen Menu", ikon: "fa-solid fa-list-check", url: "/pos/menu" },
       { kode: "nav_pengguna", label: "Pengguna", ikon: "fa-solid fa-users", url: "/pos/pengguna" },
       { kode: "nav_hak_akses", label: "Hak Akses", ikon: "fa-solid fa-user-shield", url: "/pos/hak-akses" },
+      { kode: "nav_menu", label: "Manajemen Menu", ikon: "fa-solid fa-list-check", url: "/pos/menu" },
       { kode: "nav_billing", label: "Billing & Langganan", ikon: "fa-solid fa-wallet", url: "/pos/billing" },
     ],
   },
@@ -95,7 +121,11 @@ async function getMenuByKode(kode: string) {
   return (await db.select().from(saasMenu).where(eq(saasMenu.kode, kode)))[0];
 }
 
-/** Pastikan struktur saas_menu lengkap (idempotent). */
+/** Pastikan struktur saas_menu sesuai MENU_TREE (idempotent).
+ *  Baris yang sudah ada diselaraskan parent & urutannya agar regrouping menu
+ *  terlihat di database lama; label/ikon/url item tidak ditimpa agar kustomisasi
+ *  lewat Manajemen Menu tetap terjaga. Label/ikon grup induk diselaraskan karena
+ *  grup adalah struktur bawaan, bukan kode izin. */
 export async function ensureMenuDatabase(): Promise<void> {
   let urutan = 1;
   for (const item of MENU_TREE) {
@@ -111,23 +141,44 @@ export async function ensureMenuDatabase(): Promise<void> {
         });
         induk = await getMenuByKode(item.kode);
         if (!induk) throw new Error(`Gagal membuat menu induk ${item.kode}`);
-        urutan++;
+      } else {
+        await db
+          .update(saasMenu)
+          .set({
+            label: item.label,
+            ikon: item.ikon,
+            url: null,
+            parentId: null,
+            urutan,
+            aktif: true,
+          })
+          .where(eq(saasMenu.id, induk.id));
       }
+      urutan++;
+
       let u = 1;
       for (const a of item.anak) {
-        if (!(await getMenuByKode(a.kode))) {
+        const ada = await getMenuByKode(a.kode);
+        if (!ada) {
           await db.insert(saasMenu).values({
             kode: a.kode,
             label: a.label,
             ikon: a.ikon,
             url: a.url,
             parentId: induk.id,
-            urutan: u++,
+            urutan: u,
           });
+        } else {
+          await db
+            .update(saasMenu)
+            .set({ parentId: induk.id, urutan: u, aktif: true })
+            .where(eq(saasMenu.id, ada.id));
         }
+        u++;
       }
     } else {
-      if (!(await getMenuByKode(item.kode))) {
+      const ada = await getMenuByKode(item.kode);
+      if (!ada) {
         await db.insert(saasMenu).values({
           kode: item.kode,
           label: item.label,
@@ -135,8 +186,13 @@ export async function ensureMenuDatabase(): Promise<void> {
           url: item.url ?? null,
           urutan,
         });
-        urutan++;
+      } else {
+        await db
+          .update(saasMenu)
+          .set({ parentId: null, urutan, aktif: true })
+          .where(eq(saasMenu.id, ada.id));
       }
+      urutan++;
     }
   }
 }
