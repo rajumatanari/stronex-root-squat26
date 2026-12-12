@@ -229,3 +229,8 @@ Semua dikerjakan pada **22 Agustus 2026** dalam 9 sesi — dari analisis sampai 
 ---
 
 *Dibuat dengan ❤️ oleh Outlixa — © 2026*
+
+path build dan akun :
+Buka http://localhost:3000/login
+- akun demo: owner@toko-demo.test / password123
+- panel pengelola: http://localhost:3000/masuk-pengelola (superadmin@outlixa.test / superadmin123).
