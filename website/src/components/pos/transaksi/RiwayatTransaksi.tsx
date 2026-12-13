@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { CellContext, ColumnDef } from "@tanstack/react-table";
 import DataTable from "@/components/ui/DataTable";
@@ -22,6 +23,7 @@ interface HeaderTransaksi {
   totalQty: number;
   subTotal: string;
   jenisPembayaran?: string;
+  usernameTransaksi?: string | null;
   deskripsi: string | null;
 }
 
@@ -44,6 +46,7 @@ function rupiah(n: number): string {
 export default function RiwayatTransaksi({ apiPath, kodeField, judul, bolehHapus }: RiwayatTransaksiProps) {
   const queryClient = useQueryClient();
   const [rentang, setRentang] = useState<string[]>([]);
+  const laporanHref = apiPath === "/api/penjualan" ? "/pos/laporan/penjualan" : "/pos/laporan/pembelian";
   const parameter = useMemo(
     () => ({
       dari: rentang.length === 2 && rentang[0] ? rentang[0].split("/").reverse().join("-") : "",
@@ -81,6 +84,18 @@ export default function RiwayatTransaksi({ apiPath, kodeField, judul, bolehHapus
         const v = c.getValue<string | null>();
         return v ? new Date(v).toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" }) : "-";
       },
+    },
+    {
+      accessorKey: "usernameTransaksi",
+      header: "Grup",
+      cell: (c) => (
+        <span
+          className="text-xs font-medium text-ink-soft dark:text-slate-300"
+          title="Grup pengguna yang tercatat saat transaksi"
+        >
+          {c.getValue<string | null>() || "-"}
+        </span>
+      ),
     },
     ...(apiPath === "/api/penjualan"
       ? [
@@ -154,6 +169,13 @@ export default function RiwayatTransaksi({ apiPath, kodeField, judul, bolehHapus
         >
           Reset
         </GlassButton>
+        <Link
+          href={laporanHref}
+          className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-semibold text-ink-soft shadow-soft transition hover:border-primary/40 hover:bg-primary-soft hover:text-primary dark:border-line-dark dark:bg-surface-dark dark:text-slate-300 dark:hover:bg-surface-muted/10"
+        >
+          <i className="fa-solid fa-chart-line text-xs" aria-hidden="true" />
+          Lihat laporan
+        </Link>
       </div>
       <DataTable
         url={apiPath}

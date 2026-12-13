@@ -5,7 +5,12 @@ import { sesiPosMenu } from "@/lib/backend";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Penjualan" };
 
-export default async function PenjualanPage() {
+export default async function PenjualanPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
+  const { tab } = await searchParams;
   const session = await sesiPosMenu("nav_penjualan");
   const bolehHapus = session.izin?.["nav_hapus_penjualan"]?.hapus === true;
   const namaToko = session.toko?.namaToko ?? "STRONEX";
@@ -20,7 +25,12 @@ export default async function PenjualanPage() {
         </div>
         <GantiShiftCard kasir={session.namaLengkap} namaToko={namaToko} />
       </div>
-      <PenjualanTabs namaToko={namaToko} kasir={session.namaLengkap} bolehHapus={bolehHapus} />
+      <PenjualanTabs
+        namaToko={namaToko}
+        kasir={session.namaLengkap}
+        bolehHapus={bolehHapus}
+        tabAwal={tab === "riwayat" ? "riwayat" : "kasir"}
+      />
     </div>
   );
 }

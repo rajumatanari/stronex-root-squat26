@@ -8,11 +8,17 @@ interface PenjualanTabsProps {
   namaToko: string;
   kasir: string;
   bolehHapus: boolean;
+  tabAwal?: "kasir" | "riwayat";
 }
 
 /** Tab Kasir / Riwayat halaman penjualan. */
-export default function PenjualanTabs({ namaToko, kasir, bolehHapus }: PenjualanTabsProps) {
-  const [tab, setTab] = useState<"kasir" | "riwayat">("kasir");
+export default function PenjualanTabs({
+  namaToko,
+  kasir,
+  bolehHapus,
+  tabAwal = "kasir",
+}: PenjualanTabsProps) {
+  const [tab, setTab] = useState<"kasir" | "riwayat">(tabAwal);
   return (
     <div className="space-y-5">
       <div className="flex gap-2">
