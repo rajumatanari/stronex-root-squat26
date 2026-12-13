@@ -23,6 +23,8 @@ $Svcs = @(
 
 # MySQL (XAMPP) — disematkan supaya tidak perlu buka XAMPP Control Panel manual.
 # start otomatis menyalakan MySQL bila port 3306 belum listen; stop tidak mematikan MySQL.
+$MariaExe  = 'C:\Users\user\.local\opt\mariadb\bin\mariadbd.exe'
+$MariaData = 'C:\Users\user\.local\opt\mariadb-data'
 $MySqlBat  = 'C:\xampp\mysql_start.bat'
 $MySqlPort = 3306
 $MySqlWait = 40  # detik maksimum menunggu MySQL listen
@@ -33,18 +35,22 @@ function Test-DbUp {
 
 function Ensure-MySql {
     if (Test-DbUp) { Write-Host "  MYSQL   (MySQL): sudah jalan (:$MySqlPort listen)"; return }
-    if (-not (Test-Path $MySqlBat)) {
-        Write-Host "  MYSQL   (MySQL): "$MySqlBat" tidak ada - lewati (DB di mesin lain?)"
+    if ((Test-Path $MariaExe) -and (Test-Path $MariaData)) {
+        Write-Host "  MYSQL   (MariaDB): port :$MySqlPort bebas - menyalakan MariaDB lokal (data asli)..."
+        Start-Process -FilePath $MariaExe -ArgumentList "--datadir=$MariaData","--port=$MySqlPort","--standalone","--console" -WindowStyle Hidden
+    } elseif (Test-Path $MySqlBat) {
+        Write-Host "  MYSQL   (MySQL): port :$MySqlPort bebas - menyalakan XAMPP MySQL..."
+        Start-Process -FilePath $MySqlBat -WindowStyle Hidden
+    } else {
+        Write-Host "  MYSQL   (MySQL): MariaDB lokal & XAMPP tidak ditemukan - lewati (DB di mesin lain?)"
         return
     }
-    Write-Host "  MYSQL   (MySQL): port :$MySqlPort bebas - menyalakan XAMPP MySQL..."
-    Start-Process -FilePath $MySqlBat -WindowStyle Hidden
     $batas = (Get-Date).AddSeconds($MySqlWait)
     while ((Get-Date) -lt $batas) {
         Start-Sleep -Milliseconds 800
         if (Test-DbUp) { Write-Host "  MYSQL   (MySQL): siap (:$MySqlPort listen)"; return }
     }
-    Write-Host "  MYSQL   (MySQL): PERINGATAN - $MySqlWait s belum listen :$MySqlPort. Cek C:\xampp\mysql\data\<nama>.err"
+    Write-Host "  MYSQL   (MySQL): PERINGATAN - $MySqlWait s belum listen :$MySqlPort. Cek log MariaDB/XAMPP."
 }
 
 function Show-DbLine {
