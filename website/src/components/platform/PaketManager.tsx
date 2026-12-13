@@ -21,13 +21,11 @@ interface PaketRow {
 export default function PaketManager() {
   const qc = useQueryClient();
   const { data, isPending } = useApiList<PaketRow>(["paket"], "/api/platform/paket");
-
   function ubah(id: number, field: keyof PaketRow, nilai: unknown) {
     qc.setQueryData<PaketRow[]>(["paket"], (old) =>
-      old?.map((x) => (x.id === id ? { ...x, [field]: nilai } : x)),
+      old?.map((x) => (x.id === id ? { ...x, [field]: nilai } : x))
     );
   }
-
   const simpanMutasi = useMutation({
     mutationFn: async (p: PaketRow) =>
       ambilJson<ApiSukses<unknown>>(
@@ -45,7 +43,7 @@ export default function PaketManager() {
             isActive: p.isActive,
           }),
         },
-        "Gagal menyimpan",
+        "Gagal menyimpan"
       ),
     onSuccess: (_d, p) => {
       toastSuccess(`Paket ${p.kodePaket} tersimpan`);
@@ -53,7 +51,6 @@ export default function PaketManager() {
     },
     onError: (e) => toastError(e.message),
   });
-
   return isPending ? (
     <SkeletonTable rows={3} cols={4} />
   ) : (
@@ -61,12 +58,11 @@ export default function PaketManager() {
       {(data ?? []).map((p) => (
         <div
           key={p.id}
-          className="rounded-2xl border border-white/20 bg-white/60 p-5 backdrop-blur-xl dark:border-white/10 dark:bg-white/5"
+          className="rounded-2xl border border-line bg-surface p-5 shadow-soft dark:border-line-dark dark:bg-surface-dark"
         >
           <div className="flex items-center justify-between">
             <h3 className="font-heading text-lg font-bold">
-              {p.namaPaket}{" "}
-              <span className="font-data text-xs text-slate-400">{p.kodePaket}</span>
+              {p.namaPaket} <span className="font-data text-xs text-ink-faint">{p.kodePaket}</span>
             </h3>
             <label className="flex cursor-pointer items-center gap-1.5 text-xs">
               <input
@@ -78,51 +74,49 @@ export default function PaketManager() {
               Aktif
             </label>
           </div>
-
           <div className="mt-4 space-y-3 text-sm">
             <label className="block">
-              <span className="mb-1 block text-xs font-medium text-slate-500">Harga / bulan (Rp)</span>
+              <span className="mb-1 block text-xs font-medium text-ink-soft">Harga / bulan (Rp)</span>
               <input
                 type="number"
                 min={0}
                 value={Number(p.hargaBulanan)}
                 onChange={(e) => ubah(p.id, "hargaBulanan", Number(e.target.value))}
-                className="w-full rounded-lg border border-black/10 bg-white/70 px-3 py-2 font-data dark:border-white/10 dark:bg-white/5"
+                className="w-full rounded-lg border border-line bg-surface px-3 py-2 font-data dark:border-line-dark dark:bg-surface-dark"
               />
             </label>
             <div className="grid grid-cols-2 gap-3">
               <label className="block">
-                <span className="mb-1 block text-xs font-medium text-slate-500">Max User</span>
+                <span className="mb-1 block text-xs font-medium text-ink-soft">Max User</span>
                 <input
                   type="number"
                   min={1}
                   value={p.maxUser}
                   onChange={(e) => ubah(p.id, "maxUser", Number(e.target.value))}
-                  className="w-full rounded-lg border border-black/10 bg-white/70 px-3 py-2 font-data dark:border-white/10 dark:bg-white/5"
+                  className="w-full rounded-lg border border-line bg-surface px-3 py-2 font-data dark:border-line-dark dark:bg-surface-dark"
                 />
               </label>
               <label className="block">
-                <span className="mb-1 block text-xs font-medium text-slate-500">Max Barang</span>
+                <span className="mb-1 block text-xs font-medium text-ink-soft">Max Barang</span>
                 <input
                   type="number"
                   min={1}
                   value={p.maxBarang}
                   onChange={(e) => ubah(p.id, "maxBarang", Number(e.target.value))}
-                  className="w-full rounded-lg border border-black/10 bg-white/70 px-3 py-2 font-data dark:border-white/10 dark:bg-white/5"
+                  className="w-full rounded-lg border border-line bg-surface px-3 py-2 font-data dark:border-line-dark dark:bg-surface-dark"
                 />
               </label>
             </div>
             <label className="block">
-              <span className="mb-1 block text-xs font-medium text-slate-500">Fitur (satu per baris)</span>
+              <span className="mb-1 block text-xs font-medium text-ink-soft">Fitur (satu per baris)</span>
               <textarea
                 rows={4}
                 value={p.fitur.join("\n")}
                 onChange={(e) => ubah(p.id, "fitur", e.target.value.split("\n").filter(Boolean))}
-                className="w-full rounded-lg border border-black/10 bg-white/70 px-3 py-2 text-xs dark:border-white/10 dark:bg-white/5"
+                className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-xs dark:border-line-dark dark:bg-surface-dark"
               />
             </label>
           </div>
-
           <GlassButton
             className="mt-4 w-full"
             ikon="fa-solid fa-floppy-disk"

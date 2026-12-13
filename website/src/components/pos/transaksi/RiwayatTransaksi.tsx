@@ -41,23 +41,16 @@ function rupiah(n: number): string {
 }
 
 /** Tabel riwayat transaksi generik dengan filter tanggal flatpickr range. */
-export default function RiwayatTransaksi({
-  apiPath,
-  kodeField,
-  judul,
-  bolehHapus,
-}: RiwayatTransaksiProps) {
+export default function RiwayatTransaksi({ apiPath, kodeField, judul, bolehHapus }: RiwayatTransaksiProps) {
   const queryClient = useQueryClient();
   const [rentang, setRentang] = useState<string[]>([]);
-
   const parameter = useMemo(
     () => ({
       dari: rentang.length === 2 && rentang[0] ? rentang[0].split("/").reverse().join("-") : "",
       sampai: rentang.length === 2 && rentang[1] ? rentang[1].split("/").reverse().join("-") : "",
     }),
-    [rentang],
+    [rentang]
   );
-
   const hapusMutasi = useMutation({
     mutationFn: async (row: HeaderTransaksi) =>
       ambilJson<ApiSukses<unknown>>(`${apiPath}?id=${row.id}`, { method: "DELETE" }, "Gagal menghapus"),
@@ -69,20 +62,16 @@ export default function RiwayatTransaksi({
     },
     onError: (e) => toastError(e.message),
   });
-
   async function hapus(row: HeaderTransaksi) {
     if (!(await confirmHapus(`Hapus ${row[kodeField]}?`, "Stok akan dikembalikan otomatis."))) return;
     hapusMutasi.mutate(row);
   }
-
   const columns: ColumnDef<HeaderTransaksi, unknown>[] = [
     {
       accessorKey: kodeField,
       header: "Kode",
       cell: (c) => (
-        <span className="font-data text-xs text-slate-500 dark:text-slate-400">
-          {c.getValue<string>()}
-        </span>
+        <span className="font-data text-xs text-ink-soft dark:text-ink-faint">{c.getValue<string>()}</span>
       ),
     },
     {
@@ -90,9 +79,7 @@ export default function RiwayatTransaksi({
       header: "Tanggal",
       cell: (c) => {
         const v = c.getValue<string | null>();
-        return v
-          ? new Date(v).toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" })
-          : "-";
+        return v ? new Date(v).toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" }) : "-";
       },
     },
     ...(apiPath === "/api/penjualan"
@@ -108,7 +95,11 @@ export default function RiwayatTransaksi({
           } satisfies ColumnDef<HeaderTransaksi, unknown>,
         ]
       : []),
-    { accessorKey: "totalQty", header: "Item", cell: (c) => <span className="font-data">{c.getValue<number>()}</span> },
+    {
+      accessorKey: "totalQty",
+      header: "Item",
+      cell: (c) => <span className="font-data">{c.getValue<number>()}</span>,
+    },
     {
       accessorKey: "subTotal",
       header: "Total",
@@ -136,12 +127,11 @@ export default function RiwayatTransaksi({
         ]
       : []),
   ];
-
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-3">
         <div className="w-full max-w-72">
-          <label className="mb-1.5 block text-sm font-medium text-slate-600 dark:text-slate-300">
+          <label className="mb-1.5 block text-sm font-medium text-ink-soft dark:text-slate-300">
             Filter Tanggal
           </label>
           <FlatpickrCalendar
@@ -155,11 +145,16 @@ export default function RiwayatTransaksi({
             }}
           />
         </div>
-        <GlassButton varian="ghost" ikon="fa-solid fa-arrows-rotate" onClick={() => { setRentang([]); }}>
+        <GlassButton
+          varian="ghost"
+          ikon="fa-solid fa-arrows-rotate"
+          onClick={() => {
+            setRentang([]);
+          }}
+        >
           Reset
         </GlassButton>
       </div>
-
       <DataTable
         url={apiPath}
         queryKey={["transaksi", apiPath]}

@@ -6,17 +6,18 @@ interface GlassCardProps {
   hover?: boolean;
 }
 
-/** Kartu glassmorphism dasar (design-system MASTER.md). */
-export default function GlassCard({
-  children,
-  className = "",
-  hover = false,
-}: GlassCardProps) {
+/**
+ * Permukaan kartu dasar STRONEX.
+ * Nama ekspor dipertahankan (`GlassCard`) agar seluruh modul lama tetap
+ * kompatibel, tetapi tampilan kini memakai permukaan solid, border halus,
+ * dan bayangan lembut — bukan lagi glassmorphism tembus pandang.
+ */
+export default function GlassCard({ children, className = "", hover = false }: GlassCardProps) {
   return (
     <div
-      className={`rounded-2xl border border-white/20 bg-white/60 shadow-lg backdrop-blur-xl dark:border-white/10 dark:bg-white/5 ${
+      className={`rounded-2xl border border-line bg-surface shadow-soft dark:border-line-dark dark:bg-surface-dark ${
         hover
-          ? "transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/70 hover:shadow-xl dark:hover:bg-white/10"
+          ? "transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-card dark:hover:border-primary/40"
           : ""
       } ${className}`}
     >

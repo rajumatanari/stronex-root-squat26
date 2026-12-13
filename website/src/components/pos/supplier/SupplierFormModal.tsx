@@ -29,17 +29,11 @@ interface SupplierFormModalProps {
 }
 
 /** Modal tambah/ubah supplier. */
-export default function SupplierFormModal({
-  open,
-  onClose,
-  editTarget,
-  onSimpan,
-}: SupplierFormModalProps) {
+export default function SupplierFormModal({ open, onClose, editTarget, onSimpan }: SupplierFormModalProps) {
   const form = useForm<SupplierFormInput>({
     resolver: zodResolver(skema),
     defaultValues: { namaSuplier: "", alamatSuplier: "", noTelpHp: "" },
   });
-
   useEffect(() => {
     if (!open) return;
     form.reset({
@@ -49,7 +43,6 @@ export default function SupplierFormModal({
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, editTarget]);
-
   return (
     <GlassModal
       open={open}

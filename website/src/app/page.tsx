@@ -1,244 +1,488 @@
 import Link from "next/link";
-import GlassCard from "@/components/ui/GlassCard";
-import ThemeToggle from "@/components/ui/ThemeToggle";
+import FloatingNavbar from "@/components/marketing/FloatingNavbar";
+import MarketingFooter from "@/components/marketing/MarketingFooter";
+import ShopScene3D from "@/components/marketing/ShopScene3D";
+import Reveal from "@/components/marketing/Reveal";
+import { apiGetPublik } from "@/lib/backend";
 import { envPublik } from "@/config/env";
+
+export const dynamic = "force-dynamic";
+
+interface PaketPublik {
+  id: number;
+  kodePaket: string;
+  namaPaket: string;
+  hargaBulanan: string;
+  fitur: string[] | null;
+}
+
+function rupiah(nilai: string): string {
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    minimumFractionDigits: 0,
+  }).format(parseFloat(nilai));
+}
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "Organization",
-      name: "Outlixa",
+      name: "STRONEX",
       url: envPublik.NEXT_PUBLIC_SITE_URL,
       logo: "/icon.svg",
+      founder: { "@type": "Organization", name: "ROOT SQUAD" },
     },
     {
       "@type": "WebSite",
-      name: "Outlixa",
+      name: "STRONEX",
       url: envPublik.NEXT_PUBLIC_SITE_URL,
       inLanguage: "id-ID",
     },
     {
       "@type": "SoftwareApplication",
-      name: "Outlixa",
+      name: "STRONEX",
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web",
-      offers: [
-        { "@type": "Offer", name: "Basic", price: "49000", priceCurrency: "IDR" },
-        { "@type": "Offer", name: "Pro", price: "99000", priceCurrency: "IDR" },
-        { "@type": "Offer", name: "Business", price: "199000", priceCurrency: "IDR" },
-      ],
-      aggregateRating: { "@type": "AggregateRating", ratingValue: "4.8", ratingCount: "124" },
+      description:
+        "Aplikasi kasir dan manajemen stok untuk toko, kafe, dan bisnis multi-outlet. Penjualan, stok, pembelian, dan laporan dalam satu sistem.",
     },
   ],
 };
 
 const FITUR = [
   {
-    icon: "fa-solid fa-store",
-    judul: "Multi-Toko",
-    desc: "Satu aplikasi untuk banyak toko. Data setiap toko terisolasi dan aman.",
+    judul: "Kasir",
+    desc: "Cari produk, atur diskon, pilih metode pembayaran, lalu cetak struk.",
   },
   {
-    icon: "fa-solid fa-users",
-    judul: "Multi-Pengguna & Hak Akses",
-    desc: "Kelola kasir, admin, dan pemilik dengan hak akses per menu yang terperinci.",
+    judul: "Produk & stok",
+    desc: "Kelola barang, kategori, satuan, dan harga. Stok berkurang otomatis setiap penjualan.",
   },
   {
-    icon: "fa-solid fa-cart-shopping",
-    judul: "Kasir Cepat",
-    desc: "Transaksi penjualan & pembelian dengan stok otomatis dan cetak struk.",
+    judul: "Pembelian",
+    desc: "Catat pembelian dari supplier dan stok bertambah tanpa rekap manual.",
   },
   {
-    icon: "fa-solid fa-coins",
-    judul: "Setting Harga Pintar",
-    desc: "Draft harga dulu, terapkan saat siap. Riwayat perubahan tercatat rapi.",
+    judul: "Laporan",
+    desc: "Penjualan, pembelian, laba rugi, dan biaya operasional dalam satu halaman.",
   },
   {
-    icon: "fa-solid fa-chart-line",
-    judul: "Laporan Real-Time",
-    desc: "Ringkasan harian, bulanan, tahunan plus grafik tren dan export PDF.",
+    judul: "Multi-outlet",
+    desc: "Satu akun untuk banyak toko. Data tiap outlet terpisah dan tidak tercampur.",
   },
   {
-    icon: "fa-solid fa-cloud",
-    judul: "Berbasis Cloud",
-    desc: "Akses dari mana saja lewat browser. Data tersimpan aman di database.",
+    judul: "Hak akses",
+    desc: "Atur menu yang boleh dibuka kasir, admin, dan pemilik.",
   },
 ];
 
-const STEPS = [
-  { n: "1", judul: "Daftarkan Toko", desc: "Isi nama toko dan email. Langsung aktif dengan trial 14 hari." },
-  { n: "2", judul: "Input Barang & User", desc: "Tambahkan produk, satuan, kategori, dan undang tim kasirmu." },
-  { n: "3", judul: "Mulai Transaksi", desc: "Jualan, belanja stok, pantau laporan — semua dalam satu dashboard." },
+const PERAN = [
+  {
+    judul: "Pemilik",
+    desc: "Penjualan, laba rugi, dan kondisi stok semua outlet.",
+  },
+  {
+    judul: "Admin",
+    desc: "Produk, pembelian, stok, dan pengaturan harian.",
+  },
+  {
+    judul: "Kasir",
+    desc: "Penjualan dan cetak struk, tanpa menu pengaturan.",
+  },
 ];
 
-export default function LandingPage() {
+const FAQ = [
+  {
+    q: "Apakah STRONEX bisa mengelola lebih dari satu toko?",
+    a: "Ya. Satu akun bisa menampung banyak outlet. Data tiap toko terpisah, jadi laporan tidak tercampur.",
+  },
+  {
+    q: "Bagaimana cara mencoba STRONEX?",
+    a: "Daftar lewat halaman pendaftaran. Akun baru langsung aktif dengan trial 14 hari, tanpa kartu kredit.",
+  },
+  {
+    q: "Apakah transaksi bisa mencetak struk?",
+    a: "Setiap transaksi penjualan bisa dicetak sebagai struk. Laporan bisa diunduh sebagai PDF dengan QR verifikasi.",
+  },
+  {
+    q: "Apakah hak akses pengguna bisa diatur?",
+    a: "Bisa. Izin diatur per menu, jadi kasir, admin, dan pemilik hanya melihat fitur yang sesuai perannya.",
+  },
+  {
+    q: "Bagaimana pembayaran langganan dilakukan?",
+    a: "Paket dan pembayaran dikelola dari halaman Billing di dashboard. Daftar paket mengikuti data yang tersedia di platform.",
+  },
+];
+
+export default async function LandingPage() {
+  const paket = (await apiGetPublik<PaketPublik[]>("/api/paket")) ?? [];
+
   return (
-    <div className="min-h-screen bg-mesh-gradient bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      {/* Navbar */}
-      <header className="sticky top-0 z-50 border-b border-white/20 bg-white/50 backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/60">
-        <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-white shadow-lg">
-              <i className="fa-solid fa-cart-shopping" aria-hidden="true" />
-            </span>
-            <span className="font-heading text-lg font-bold tracking-tight">
-              Outlixa
-            </span>
-          </Link>
-          <div className="flex items-center gap-2 sm:gap-3">
-            <ThemeToggle />
-            <Link
-              href="/login"
-              className="rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-black/5 dark:hover:bg-white/10"
-            >
-              Masuk
-            </Link>
-            <Link
-              href="/register"
-              className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary/30 transition hover:bg-primary-dark"
-            >
-              Coba Gratis
-            </Link>
-          </div>
-        </nav>
-      </header>
+    <div className="stronex-mesh min-h-screen overflow-x-clip">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <FloatingNavbar />
 
       <main>
-        {/* Hero */}
-        <section className="mx-auto max-w-6xl px-4 pb-20 pt-16 text-center sm:px-6 sm:pt-24">
-          <span className="animate__animated animate__fadeInDown mb-6 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-4 py-1.5 text-xs font-semibold text-primary dark:text-secondary">
-            <i className="fa-solid fa-bolt" aria-hidden="true" />
-            Trial 14 hari tanpa kartu kredit
-          </span>
-          <h1 className="animate__animated animate__fadeInUp mx-auto max-w-3xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
-            Aplikasi Kasir Online untuk{" "}
-            <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-              Banyak Toko
-            </span>{" "}
-            Sekaligus
-          </h1>
-          <p className="animate__animated animate__fadeInUp animate__delay-1s mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg">
-            Kelola penjualan, pembelian, stok, harga, hingga laporan keuangan
-            dari satu dashboard. Multi-pengguna dengan hak akses per menu —
-            Outlixa, Smart Business for Every Outlet.
-          </p>
-          <div className="animate__animated animate__fadeInUp animate__delay-2s mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Link
-              href="/register"
-              className="w-full rounded-xl bg-primary px-8 py-3.5 text-sm font-semibold text-white shadow-xl shadow-primary/40 transition hover:-translate-y-0.5 hover:bg-primary-dark sm:w-auto"
-            >
-              Mulai Gratis Sekarang
-              <i className="fa-solid fa-arrow-right ml-2" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/pricing"
-              className="w-full rounded-xl border border-white/30 bg-white/50 px-8 py-3.5 text-sm font-semibold backdrop-blur-xl transition hover:bg-white/70 dark:border-white/10 dark:bg-white/5 sm:w-auto"
-            >
-              Lihat Harga
-            </Link>
-          </div>
-
-          {/* Mockup dashboard mini */}
-          <GlassCard className="animate__animated animate__fadeInUp animate__delay-3s mx-auto mt-16 max-w-4xl p-4 sm:p-6">
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {[
-                { i: "fa-solid fa-boxes-stacked", l: "Total Barang", v: "1.248" },
-                { i: "fa-solid fa-cart-shopping", l: "Penjualan Hari Ini", v: "Rp 4,3jt" },
-                { i: "fa-solid fa-users", l: "Pengguna", v: "7" },
-                { i: "fa-solid fa-chart-line", l: "Omzet Bulan Ini", v: "Rp 128jt" },
-              ].map((s) => (
-                <div key={s.l} className="rounded-xl border border-white/25 bg-white/70 p-4 text-left dark:border-white/10 dark:bg-white/5">
-                  <i className={`${s.i} text-primary`} aria-hidden="true" />
-                  <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{s.l}</p>
-                  <p className="font-heading text-lg font-bold">{s.v}</p>
-                </div>
-              ))}
-            </div>
-          </GlassCard>
-        </section>
-
-        {/* Fitur */}
-        <section className="border-y border-white/15 bg-white/30 py-20 backdrop-blur-sm dark:border-white/5 dark:bg-white/[0.03]">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <h2 className="text-center text-3xl font-bold sm:text-4xl">
-              Semua yang Dibutuhkan Toko Modern
-            </h2>
-            <p className="mx-auto mt-3 max-w-xl text-center text-slate-500 dark:text-slate-400">
-              Fitur lengkap POS terpercaya, kini lebih powerful sebagai platform online.
+        {/* ============ HERO ============ */}
+        <section className="stronex-container grid items-center gap-12 pb-16 pt-32 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:pb-24 lg:pt-40">
+          <Reveal>
+            <h1 className="font-heading text-4xl font-extrabold leading-[1.08] tracking-tight text-ink dark:text-white sm:text-5xl lg:text-[3.4rem]">
+              Catat penjualan sekali. Stok dan laporan{" "}
+              <span className="text-primary">beres sendiri.</span>
+            </h1>
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-soft dark:text-slate-300 sm:text-lg">
+              Kasir untuk toko, kafe, dan bisnis multi-outlet. Setiap penjualan langsung mengurangi stok,
+              menambah omzet, dan muncul di laporan.
             </p>
-            <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {FITUR.map((f) => (
-                <GlassCard key={f.judul} hover className="p-6">
-                  <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-secondary text-white shadow-lg">
-                    <i className={f.icon} aria-hidden="true" />
-                  </span>
-                  <h3 className="font-heading text-lg font-semibold">{f.judul}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
-                    {f.desc}
-                  </p>
-                </GlassCard>
-              ))}
+            <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+              <Link
+                href="/register"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
+              >
+                Mulai gratis
+                <i className="fa-solid fa-arrow-right text-xs" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/#fitur"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-ink underline-offset-4 transition hover:text-primary hover:underline dark:text-slate-100"
+              >
+                Lihat fitur
+                <i className="fa-solid fa-arrow-down text-xs text-ink-faint" aria-hidden="true" />
+              </Link>
             </div>
-          </div>
+            <p className="mt-4 text-xs text-ink-faint dark:text-slate-500">
+              Trial 14 hari. Tanpa kartu kredit.
+            </p>
+          </Reveal>
+
+          <Reveal delay={120} className="relative">
+            <ShopScene3D />
+          </Reveal>
         </section>
 
-        {/* Cara kerja */}
-        <section className="py-20">
-          <div className="mx-auto max-w-4xl px-4 sm:px-6">
-            <h2 className="text-center text-3xl font-bold sm:text-4xl">
-              Mulai dalam 3 Langkah
+        {/* ============ CONTOH ALUR ============ */}
+        <section className="stronex-container pb-16 sm:pb-20">
+          <Reveal>
+            <h2 className="max-w-xl font-heading text-2xl font-extrabold tracking-tight text-ink dark:text-white sm:text-3xl">
+              Satu transaksi, tiga catatan.
             </h2>
-            <div className="mt-12 space-y-5">
-              {STEPS.map((s) => (
-                <GlassCard key={s.n} className="flex items-start gap-5 p-6">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent font-heading text-lg font-bold text-white">
-                    {s.n}
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-soft dark:text-slate-400">
+              Kasir, stok, dan laporan memakai data yang sama. Tidak ada rekap ulang.
+            </p>
+
+            <div className="mt-8 overflow-hidden rounded-xl border border-line bg-surface shadow-soft dark:border-line-dark dark:bg-surface-dark">
+              <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3 dark:border-line-dark">
+                <span className="text-xs font-semibold text-ink dark:text-slate-200">Contoh transaksi</span>
+                <span className="font-data text-[11px] text-ink-faint">Hari ini, 14.32</span>
+              </div>
+
+              <div className="grid divide-y divide-line md:grid-cols-3 md:divide-x md:divide-y-0 dark:divide-line-dark">
+                <div className="flex flex-col p-5 sm:p-6">
+                  <p className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-faint">
+                    <span>01 / Kasir</span>
+                    <span className="normal-case tracking-normal text-accent-dark dark:text-accent">Dibayar</span>
+                  </p>
+                  <ul className="mt-4 space-y-2.5 text-sm text-ink dark:text-slate-200">
+                    <li className="flex items-baseline justify-between gap-3">
+                      <span>
+                        Kopi susu <span className="text-ink-faint">×2</span>
+                      </span>
+                      <span className="font-data tabular-nums">Rp44.000</span>
+                    </li>
+                    <li className="flex items-baseline justify-between gap-3">
+                      <span>
+                        Croissant <span className="text-ink-faint">×1</span>
+                      </span>
+                      <span className="font-data tabular-nums">Rp17.000</span>
+                    </li>
+                  </ul>
+                  <div className="mt-4 flex items-baseline justify-between border-t border-line pt-3 text-sm font-semibold text-ink dark:border-line-dark dark:text-white">
+                    <span>Total</span>
+                    <span className="font-data tabular-nums">Rp61.000</span>
+                  </div>
+                  <p className="mt-auto pt-2 text-xs text-ink-faint">Tunai, kembali Rp39.000.</p>
+                </div>
+
+                <div className="flex flex-col p-5 sm:p-6">
+                  <p className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-faint">
+                    <span>02 / Stok</span>
+                    <span className="normal-case tracking-normal text-ink-faint">Otomatis</span>
+                  </p>
+                  <ul className="mt-4 space-y-2.5 text-sm text-ink dark:text-slate-200">
+                    <li className="flex items-baseline justify-between gap-3">
+                      <span>Kopi susu</span>
+                      <span className="font-data tabular-nums">
+                        42 <span className="text-ink-faint">→</span> 40
+                      </span>
+                    </li>
+                    <li className="flex items-baseline justify-between gap-3">
+                      <span>Croissant</span>
+                      <span className="font-data tabular-nums">
+                        18 <span className="text-ink-faint">→</span> 17
+                      </span>
+                    </li>
+                  </ul>
+                  <p className="mt-auto pt-4 text-xs text-ink-faint">
+                    Stok berkurang saat transaksi disimpan.
+                  </p>
+                </div>
+
+                <div className="flex flex-col p-5 sm:p-6">
+                  <p className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-faint">
+                    <span>03 / Laporan</span>
+                    <span className="normal-case tracking-normal text-ink-faint">Hari ini</span>
+                  </p>
+                  <ul className="mt-4 space-y-2.5 text-sm text-ink dark:text-slate-200">
+                    <li className="flex items-baseline justify-between gap-3">
+                      <span>Omzet</span>
+                      <span className="font-data tabular-nums">Rp4.320.000</span>
+                    </li>
+                    <li className="flex items-baseline justify-between gap-3">
+                      <span>Transaksi</span>
+                      <span className="font-data tabular-nums">128</span>
+                    </li>
+                    <li className="flex items-baseline justify-between gap-3">
+                      <span>Laba kotor</span>
+                      <span className="font-data tabular-nums">Rp1.180.000</span>
+                    </li>
+                  </ul>
+                  <p className="mt-auto pt-4 text-xs text-ink-faint">
+                    Angka ilustrasi. Data asli mengikuti toko Anda.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        </section>
+
+        {/* ============ FITUR ============ */}
+        <section
+          id="fitur"
+          className="border-t border-line/80 dark:border-line-dark/80"
+        >
+          <div className="stronex-container py-16 sm:py-20">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h2 className="font-heading text-3xl font-extrabold tracking-tight text-ink dark:text-white sm:text-4xl">
+                  Yang dipakai setiap hari
+                </h2>
+                <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-soft dark:text-slate-400">
+                  Enam modul untuk operasional toko. Semuanya berbagi data yang sama.
+                </p>
+              </div>
+              <Link
+                href="/fitur"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-primary transition hover:text-primary-dark dark:hover:text-primary-light"
+              >
+                Detail fitur
+                <i className="fa-solid fa-arrow-right text-xs" aria-hidden="true" />
+              </Link>
+            </div>
+
+            <ul className="mt-10 grid gap-x-10 sm:grid-cols-2">
+              {FITUR.map((f, i) => (
+                <li
+                  key={f.judul}
+                  className="flex gap-4 border-t border-line py-5 dark:border-line-dark"
+                >
+                  <span className="font-data pt-0.5 text-xs font-semibold text-ink-faint">
+                    {String(i + 1).padStart(2, "0")}
                   </span>
                   <div>
-                    <h3 className="font-heading text-lg font-semibold">{s.judul}</h3>
-                    <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{s.desc}</p>
+                    <h3 className="font-heading text-base font-bold text-ink dark:text-white">{f.judul}</h3>
+                    <p className="mt-1 text-sm leading-relaxed text-ink-soft dark:text-slate-400">{f.desc}</p>
                   </div>
-                </GlassCard>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* ============ PERAN ============ */}
+        <section id="solusi" className="border-t border-line/80 dark:border-line-dark/80">
+          <div className="stronex-container grid gap-8 py-16 sm:py-20 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
+            <div>
+              <h2 className="font-heading text-3xl font-extrabold tracking-tight text-ink dark:text-white sm:text-4xl">
+                Satu akun, akses sesuai peran
+              </h2>
+              <p className="mt-2 max-w-md text-sm leading-relaxed text-ink-soft dark:text-slate-400">
+                Hak akses diatur per menu. Setiap orang melihat layar yang relevan dengan pekerjaannya.
+              </p>
+              <Link
+                href="/solusi"
+                className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary transition hover:text-primary-dark dark:hover:text-primary-light"
+              >
+                Solusi per peran
+                <i className="fa-solid fa-arrow-right text-xs" aria-hidden="true" />
+              </Link>
+            </div>
+
+            <dl className="grid gap-6 sm:grid-cols-3">
+              {PERAN.map((p) => (
+                <div key={p.judul} className="border-t border-line pt-4 dark:border-line-dark">
+                  <dt className="font-heading text-base font-bold text-ink dark:text-white">{p.judul}</dt>
+                  <dd className="mt-1.5 text-sm leading-relaxed text-ink-soft dark:text-slate-400">{p.desc}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
+        {/* ============ HARGA ============ */}
+        <section id="harga" className="border-t border-line/80 dark:border-line-dark/80">
+          <div className="stronex-container py-16 sm:py-20">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h2 className="font-heading text-3xl font-extrabold tracking-tight text-ink dark:text-white sm:text-4xl">
+                  Harga per toko, per bulan
+                </h2>
+                <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-soft dark:text-slate-400">
+                  Bayar bulanan per toko. Semua paket bisa dicoba gratis 14 hari.
+                </p>
+              </div>
+              <Link
+                href="/pricing"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-primary transition hover:text-primary-dark dark:hover:text-primary-light"
+              >
+                Bandingkan paket
+                <i className="fa-solid fa-arrow-right text-xs" aria-hidden="true" />
+              </Link>
+            </div>
+
+            {paket.length > 0 ? (
+              <div className="mt-10 grid gap-5 md:grid-cols-3">
+                {paket.map((p) => {
+                  const unggulan = p.kodePaket === "PRO";
+                  return (
+                    <div
+                      key={p.id}
+                      className={`flex h-full flex-col rounded-xl border bg-surface p-6 dark:bg-surface-dark ${
+                        unggulan
+                          ? "border-primary/40 ring-1 ring-primary/15"
+                          : "border-line dark:border-line-dark"
+                      }`}
+                    >
+                      {unggulan && (
+                        <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-primary">
+                          Paling populer
+                        </span>
+                      )}
+                      <h3 className="mt-1 font-heading text-lg font-bold text-ink dark:text-white">
+                        {p.namaPaket}
+                      </h3>
+                      <p className="mt-3">
+                        <span className="font-heading text-3xl font-extrabold tabular-nums text-ink dark:text-white">
+                          {rupiah(p.hargaBulanan)}
+                        </span>
+                        <span className="text-sm text-ink-soft dark:text-slate-400"> /bulan</span>
+                      </p>
+                      <ul className="mt-6 flex-1 list-disc space-y-2 pl-4 text-sm text-ink-soft marker:text-line-strong dark:text-slate-400">
+                        {(Array.isArray(p.fitur) ? p.fitur : []).map((f) => (
+                          <li key={f}>{f}</li>
+                        ))}
+                      </ul>
+                      <Link
+                        href="/register"
+                        className={`mt-7 block rounded-full py-2.5 text-center text-sm font-semibold transition ${
+                          unggulan
+                            ? "bg-primary text-white hover:bg-primary-dark"
+                            : "border border-line text-ink hover:border-primary/40 hover:text-primary dark:border-line-dark dark:text-slate-200"
+                        }`}
+                      >
+                        Mulai dengan {p.namaPaket}
+                      </Link>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="mt-8">
+                <Link
+                  href="/pricing"
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-primary transition hover:text-primary-dark dark:hover:text-primary-light"
+                >
+                  Lihat paket & harga
+                  <i className="fa-solid fa-arrow-right text-xs" aria-hidden="true" />
+                </Link>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* ============ FAQ ============ */}
+        <section id="faq" className="border-t border-line/80 dark:border-line-dark/80">
+          <div className="stronex-container grid gap-10 py-16 sm:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+            <div>
+              <h2 className="font-heading text-3xl font-extrabold tracking-tight text-ink dark:text-white sm:text-4xl">
+                Pertanyaan umum
+              </h2>
+              <p className="mt-3 max-w-sm text-sm leading-relaxed text-ink-soft dark:text-slate-400">
+                Belum ketemu jawabannya? Coba langsung, gratis 14 hari tanpa kartu kredit.
+              </p>
+              <Link
+                href="/register"
+                className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary transition hover:text-primary-dark dark:hover:text-primary-light"
+              >
+                Mulai gratis
+                <i className="fa-solid fa-arrow-right text-xs" aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className="border-t border-line dark:border-line-dark">
+              {FAQ.map((f) => (
+                <details
+                  key={f.q}
+                  className="group border-b border-line py-4 dark:border-line-dark"
+                >
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-ink dark:text-slate-100 [&::-webkit-details-marker]:hidden">
+                    {f.q}
+                    <i
+                      className="fa-solid fa-plus shrink-0 text-xs text-ink-faint transition-transform duration-200 group-open:rotate-45"
+                      aria-hidden="true"
+                    />
+                  </summary>
+                  <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-soft dark:text-slate-400">
+                    {f.a}
+                  </p>
+                </details>
               ))}
             </div>
           </div>
         </section>
 
-        {/* CTA akhir */}
-        <section className="px-4 pb-24 sm:px-6">
-          <GlassCard className="mx-auto max-w-4xl overflow-hidden bg-gradient-to-br from-primary/90 to-secondary/80 p-10 text-center text-white backdrop-blur-xl sm:p-14">
-            <h2 className="text-3xl font-bold sm:text-4xl">Siap Digitalisasi Tokomu?</h2>
-            <p className="mx-auto mt-4 max-w-xl text-white/85">
-              Bergabung bersama ribuan pemilik toko yang sudah beralih ke kasir online.
-              Gratis 14 hari, batalkan kapan saja.
-            </p>
-            <Link
-              href="/register"
-              className="mt-8 inline-block rounded-xl bg-white px-8 py-3.5 text-sm font-bold text-primary shadow-xl transition hover:-translate-y-0.5"
-            >
-              Daftar Sekarang — Gratis
-            </Link>
-          </GlassCard>
+        {/* ============ CTA AKHIR ============ */}
+        <section className="border-t border-line/80 dark:border-line-dark/80">
+          <div className="stronex-container flex flex-col gap-8 py-16 sm:py-20 md:flex-row md:items-end md:justify-between">
+            <div>
+              <h2 className="max-w-xl font-heading text-3xl font-extrabold tracking-tight text-ink dark:text-white sm:text-4xl">
+                Mulai dari transaksi pertama hari ini.
+              </h2>
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-soft dark:text-slate-400">
+                Buat akun, tambahkan produk, lalu jalankan penjualan. Gratis 14 hari, tanpa kartu kredit.
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-col items-start gap-3 sm:flex-row sm:items-center">
+              <Link
+                href="/register"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
+              >
+                Buat akun gratis
+                <i className="fa-solid fa-arrow-right text-xs" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/pricing"
+                className="inline-flex items-center gap-2 px-1 py-2 text-sm font-semibold text-ink underline-offset-4 transition hover:text-primary hover:underline dark:text-slate-100"
+              >
+                Lihat harga
+              </Link>
+            </div>
+          </div>
         </section>
       </main>
 
-      <footer className="border-t border-white/15 py-8 text-center text-sm text-slate-500 dark:border-white/5 dark:text-slate-400">
-        <p>
-          © 2026 Outlixa ·{" "}
-          <Link href="/pricing" className="hover:text-primary hover:underline">
-            Harga
-          </Link>{" "}
-          ·{" "}
-          <Link href="/login" className="hover:text-primary hover:underline">
-            Masuk
-          </Link>
-        </p>
-      </footer>
+      <MarketingFooter />
     </div>
   );
 }

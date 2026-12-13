@@ -7,9 +7,7 @@ import DataTable from "@/components/ui/DataTable";
 import GlassButton from "@/components/ui/GlassButton";
 import { toastError, toastSuccess, confirmHapus } from "@/components/ui/swal";
 import { ambilJson, type ApiSukses } from "@/lib/queries";
-import SupplierFormModal, {
-  type SupplierFormInput,
-} from "./SupplierFormModal";
+import SupplierFormModal, { type SupplierFormInput } from "./SupplierFormModal";
 import type { IzinFlags, SupplierRow } from "@/lib/types/master";
 
 /** Orkestrator modul Supplier — kolom tabel + fetch + aksi. */
@@ -17,12 +15,10 @@ export default function SupplierManager({ bolehSimpan, bolehUbah, bolehHapus }: 
   const qc = useQueryClient();
   const [modalOpen, setModalOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<SupplierRow | null>(null);
-
   function bukaTambah() {
     setEditTarget(null);
     setModalOpen(true);
   }
-
   const simpanMutasi = useMutation({
     mutationFn: async (v: SupplierFormInput) => {
       const payload = editTarget ? { id: editTarget.id, ...v } : v;
@@ -33,7 +29,7 @@ export default function SupplierManager({ bolehSimpan, bolehUbah, bolehHapus }: 
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         },
-        "Gagal menyimpan",
+        "Gagal menyimpan"
       );
     },
     onSuccess: () => {
@@ -43,7 +39,6 @@ export default function SupplierManager({ bolehSimpan, bolehUbah, bolehHapus }: 
     },
     onError: (e) => toastError(e.message),
   });
-
   async function simpan(v: SupplierFormInput): Promise<void> {
     try {
       await simpanMutasi.mutateAsync(v);
@@ -51,7 +46,6 @@ export default function SupplierManager({ bolehSimpan, bolehUbah, bolehHapus }: 
       // pesan sudah ditampilkan onError
     }
   }
-
   const hapusMutasi = useMutation({
     mutationFn: async (s: SupplierRow) =>
       ambilJson<ApiSukses<unknown>>(`/api/supplier?id=${s.id}`, { method: "DELETE" }, "Gagal menghapus"),
@@ -61,20 +55,16 @@ export default function SupplierManager({ bolehSimpan, bolehUbah, bolehHapus }: 
     },
     onError: (e) => toastError(e.message),
   });
-
   async function hapus(s: SupplierRow) {
     if (!(await confirmHapus(`Hapus "${s.namaSuplier}"?`))) return;
     hapusMutasi.mutate(s);
   }
-
   const columns: ColumnDef<SupplierRow, unknown>[] = [
     {
       accessorKey: "kdSuplier",
       header: "Kode",
       cell: (c) => (
-        <span className="font-data text-xs text-slate-500 dark:text-slate-400">
-          {c.getValue<string>()}
-        </span>
+        <span className="font-data text-xs text-ink-soft dark:text-ink-faint">{c.getValue<string>()}</span>
       ),
     },
     {
@@ -92,7 +82,7 @@ export default function SupplierManager({ bolehSimpan, bolehUbah, bolehHapus }: 
       header: "Alamat",
       enableSorting: false,
       cell: (c) => (
-        <span className="line-clamp-1 max-w-64 text-slate-500 dark:text-slate-400">
+        <span className="line-clamp-1 max-w-64 text-ink-soft dark:text-ink-faint">
           {c.getValue<string>() || "-"}
         </span>
       ),
@@ -133,7 +123,6 @@ export default function SupplierManager({ bolehSimpan, bolehUbah, bolehHapus }: 
       },
     },
   ];
-
   return (
     <>
       <div className="mb-4">
@@ -143,7 +132,6 @@ export default function SupplierManager({ bolehSimpan, bolehUbah, bolehHapus }: 
           </GlassButton>
         )}
       </div>
-
       <DataTable
         url="/api/supplier"
         queryKey="supplier"
@@ -159,7 +147,6 @@ export default function SupplierManager({ bolehSimpan, bolehUbah, bolehHapus }: 
           ) : undefined
         }
       />
-
       <SupplierFormModal
         open={modalOpen}
         onClose={() => setModalOpen(false)}

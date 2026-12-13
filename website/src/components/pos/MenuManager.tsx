@@ -39,9 +39,7 @@ export default function MenuManager({ bolehUbah }: { bolehUbah: boolean }) {
   const listRef = useRef<HTMLUListElement>(null);
   const sortableRef = useRef<Sortable | null>(null);
   const itemsRef = useRef<MenuRow[]>([]);
-
   itemsRef.current = items ?? [];
-
   const urutanMutasi = useMutation({
     mutationFn: async (baru: { id: number; urutan: number; parentId: number | null }[]) =>
       ambilJson<ApiSukses<unknown>>(
@@ -51,7 +49,7 @@ export default function MenuManager({ bolehUbah }: { bolehUbah: boolean }) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ items: baru }),
         },
-        "Gagal menyimpan urutan",
+        "Gagal menyimpan urutan"
       ),
     onSuccess: () => {
       toastSuccess("Urutan menu tersimpan");
@@ -62,7 +60,6 @@ export default function MenuManager({ bolehUbah }: { bolehUbah: boolean }) {
       void qc.invalidateQueries({ queryKey: ["menu"] });
     },
   });
-
   // SortableJS drag & drop
   useEffect(() => {
     if (!items || !listRef.current || !bolehUbah) return;
@@ -73,9 +70,9 @@ export default function MenuManager({ bolehUbah }: { bolehUbah: boolean }) {
       ghostClass: "opacity-30",
       onEnd: () => {
         // Baca urutan DOM terbaru
-        const domIds = Array.from(
-          listRef.current?.querySelectorAll("[data-menu-id]") ?? [],
-        ).map((el) => Number((el as HTMLElement).dataset.menuId));
+        const domIds = Array.from(listRef.current?.querySelectorAll("[data-menu-id]") ?? []).map((el) =>
+          Number((el as HTMLElement).dataset.menuId)
+        );
         const baru = domIds.map((id, idx) => {
           const it = itemsRef.current.find((x) => x.id === id);
           return { id, urutan: idx, parentId: it?.parentId ?? null };
@@ -89,12 +86,10 @@ export default function MenuManager({ bolehUbah }: { bolehUbah: boolean }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items, bolehUbah]);
-
   const form = useForm<EditInput>({
     resolver: zodResolver(editSchema),
     defaultValues: { label: "", ikon: "", url: "", parentId: "", aktif: true },
   });
-
   function bukaEdit(m: MenuRow) {
     setEditTarget(m);
     form.reset({
@@ -105,7 +100,6 @@ export default function MenuManager({ bolehUbah }: { bolehUbah: boolean }) {
       aktif: m.aktif,
     });
   }
-
   const editMutasi = useMutation({
     mutationFn: async (v: { id: number; input: EditInput }) =>
       ambilJson<ApiSukses<unknown>>(
@@ -122,7 +116,7 @@ export default function MenuManager({ bolehUbah }: { bolehUbah: boolean }) {
             aktif: v.input.aktif,
           }),
         },
-        "Gagal menyimpan",
+        "Gagal menyimpan"
       ),
     onSuccess: () => {
       toastSuccess("Menu diperbarui");
@@ -131,7 +125,6 @@ export default function MenuManager({ bolehUbah }: { bolehUbah: boolean }) {
     },
     onError: (e) => toastError(e.message),
   });
-
   async function simpanEdit(v: EditInput): Promise<void> {
     if (!editTarget) return;
     try {
@@ -140,7 +133,6 @@ export default function MenuManager({ bolehUbah }: { bolehUbah: boolean }) {
       // pesan sudah ditampilkan onError
     }
   }
-
   if (isPending) return <SkeletonTable rows={8} cols={3} />;
   if (!items || items.length === 0) {
     return (
@@ -151,26 +143,25 @@ export default function MenuManager({ bolehUbah }: { bolehUbah: boolean }) {
       />
     );
   }
-
   const indukOptions = [
     { value: "", label: "— Tanpa induk (menu utama) —" },
     ...items
       .filter((i) => i.parentId === null && i.url === null && i.id !== editTarget?.id)
       .map((i) => ({ value: String(i.id), label: i.label })),
   ];
-
   const ikonWatch = form.watch("ikon");
-
   return (
     <>
       {!bolehUbah && (
-        <div className="mb-4 rounded-xl border border-amber-300/50 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:bg-amber-500/10 dark:text-amber-300" role="note">
+        <div
+          className="mb-4 rounded-xl border border-amber-300/50 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:bg-amber-500/10 dark:text-amber-300"
+          role="note"
+        >
           <i className="fa-solid fa-lock mr-2" aria-hidden="true" />
           Kamu hanya bisa melihat — tidak punya izin <b>Ubah</b> pada menu.
         </div>
       )}
-
-      <div className="rounded-2xl border border-white/20 bg-white/60 backdrop-blur-xl dark:border-white/10 dark:bg-white/5">
+      <div className="rounded-2xl border border-line bg-surface shadow-soft dark:border-line-dark dark:bg-surface-dark">
         <ul ref={listRef} className="divide-y divide-black/5 dark:divide-white/5">
           {items.map((m) => {
             const induk = m.parentId ? items.find((x) => x.id === m.parentId) : null;
@@ -184,7 +175,7 @@ export default function MenuManager({ bolehUbah }: { bolehUbah: boolean }) {
                   <button
                     type="button"
                     aria-label={`Geser urutan ${m.label}`}
-                    className="drag-handle cursor-grab rounded-lg p-2 text-slate-400 transition hover:bg-black/5 hover:text-slate-600 active:cursor-grabbing dark:hover:bg-white/10 dark:hover:text-slate-200"
+                    className="drag-handle cursor-grab rounded-lg p-2 text-ink-faint transition hover:bg-surface-muted hover:text-ink-soft active:cursor-grabbing dark:hover:bg-surface-muted/10 dark:hover:text-slate-200"
                   >
                     <i className="fa-solid fa-grip-vertical" aria-hidden="true" />
                   </button>
@@ -194,7 +185,7 @@ export default function MenuManager({ bolehUbah }: { bolehUbah: boolean }) {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold">{m.label}</span>
-                  <span className="block truncate font-data text-[11px] text-slate-400 dark:text-slate-500">
+                  <span className="block truncate font-data text-[11px] text-ink-faint dark:text-ink-soft">
                     {m.kode}
                     {m.url ? ` · ${m.url}` : " · submenu/induk"}
                     {induk ? ` · dalam "${induk.label}"` : ""}
@@ -216,15 +207,18 @@ export default function MenuManager({ bolehUbah }: { bolehUbah: boolean }) {
           })}
         </ul>
       </div>
-
-      <p className="mt-3 text-xs text-slate-400 dark:text-slate-500">
+      <p className="mt-3 text-xs text-ink-faint dark:text-ink-soft">
         <i className="fa-solid fa-circle-info mr-1.5" aria-hidden="true" />
-        Tarik ikon ⠿ untuk menyusun ulang. Menu &amp; submenu berasal dari database —
-        halaman ini hanya menyediakan <b>Ubah</b> dan <b>Sortir</b>.
+        Tarik ikon ⠿ untuk menyusun ulang. Menu &amp; submenu berasal dari database — halaman ini hanya
+        menyediakan <b>Ubah</b> dan <b>Sortir</b>.
       </p>
-
       {/* Modal Ubah */}
-      <GlassModal open={editTarget !== null} onClose={() => setEditTarget(null)} title={`Ubah Menu: ${editTarget?.label ?? ""}`} size="sm">
+      <GlassModal
+        open={editTarget !== null}
+        onClose={() => setEditTarget(null)}
+        title={`Ubah Menu: ${editTarget?.label ?? ""}`}
+        size="sm"
+      >
         <form onSubmit={form.handleSubmit(simpanEdit)} className="space-y-4" noValidate>
           <TextInput
             id="label"
@@ -266,14 +260,14 @@ export default function MenuManager({ bolehUbah }: { bolehUbah: boolean }) {
             <button
               type="button"
               onClick={() => setEditTarget(null)}
-              className="cursor-pointer rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-500 hover:bg-black/5 dark:hover:bg-white/10"
+              className="cursor-pointer rounded-xl px-4 py-2.5 text-sm font-semibold text-ink-soft hover:bg-surface-muted dark:hover:bg-surface-muted/10"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={form.formState.isSubmitting}
-              className="cursor-pointer rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary/30 transition hover:bg-primary-dark disabled:opacity-60"
+              className="cursor-pointer rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-dark disabled:opacity-60"
             >
               Simpan Perubahan
             </button>

@@ -13,7 +13,6 @@ interface PenjualanTabsProps {
 /** Tab Kasir / Riwayat halaman penjualan. */
 export default function PenjualanTabs({ namaToko, kasir, bolehHapus }: PenjualanTabsProps) {
   const [tab, setTab] = useState<"kasir" | "riwayat">("kasir");
-
   return (
     <div className="space-y-5">
       <div className="flex gap-2">
@@ -27,8 +26,8 @@ export default function PenjualanTabs({ namaToko, kasir, bolehHapus }: Penjualan
             onClick={() => setTab(t.id)}
             className={`cursor-pointer rounded-xl px-5 py-2.5 text-sm font-semibold transition ${
               tab === t.id
-                ? "bg-primary text-white shadow-lg shadow-primary/30"
-                : "border border-black/10 bg-white/60 hover:bg-white dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10"
+                ? "bg-primary text-white shadow-sm"
+                : "border border-line bg-surface hover:bg-surface-muted dark:border-line-dark dark:bg-surface-dark dark:hover:bg-surface-muted/10"
             }`}
           >
             <i className={`fa-solid ${t.ikon} mr-2`} aria-hidden="true" />
@@ -36,7 +35,6 @@ export default function PenjualanTabs({ namaToko, kasir, bolehHapus }: Penjualan
           </button>
         ))}
       </div>
-
       {tab === "kasir" ? (
         <KasirPOS namaToko={namaToko} kasir={kasir} />
       ) : (

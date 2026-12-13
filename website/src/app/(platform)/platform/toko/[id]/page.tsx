@@ -72,7 +72,6 @@ export default async function TokoDetailPage({ params }: { params: Promise<{ id:
   const { id: sid } = await params;
   await sesiPlatform(`/platform/toko/${sid}`);
   const id = Number(sid);
-
   const api = await apiGet<DetailData>(`/api/platform/toko/detail?id=${encodeURIComponent(sid)}`);
   if (!api) {
     return (
@@ -86,14 +85,10 @@ export default async function TokoDetailPage({ params }: { params: Promise<{ id:
       </div>
     );
   }
-
   const { toko, jumlahUser, langganan, statistik, pengguna, grups } = api;
-
-  const kartu =
-    "rounded-2xl border border-black/5 bg-white/70 p-5 backdrop-blur-xl dark:border-white/10 dark:bg-white/5";
-  const label = "text-xs font-semibold uppercase tracking-wide text-slate-400";
+  const kartu = "rounded-2xl border border-line bg-surface p-5  dark:border-line-dark dark:bg-surface-dark";
+  const label = "text-xs font-semibold uppercase tracking-wide text-ink-faint";
   const nilai = "mt-1 text-sm font-medium";
-
   return (
     <div className="space-y-5">
       {/* Kepala: kembali + identitas + status + aksi */}
@@ -104,18 +99,19 @@ export default async function TokoDetailPage({ params }: { params: Promise<{ id:
           </Link>
           <h1 className="mt-1 flex flex-wrap items-center gap-3 font-heading text-2xl font-bold">
             {toko.namaToko}
-            <span className={`rounded-full px-3 py-1 text-xs font-semibold ${BADGE_STATUS[toko.status] ?? ""}`}>
+            <span
+              className={`rounded-full px-3 py-1 text-xs font-semibold ${BADGE_STATUS[toko.status] ?? ""}`}
+            >
               {LABEL_STATUS[toko.status] ?? toko.status}
             </span>
           </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-ink-soft dark:text-ink-faint">
             slug <span className="font-data">{toko.slug}</span> ·{" "}
             <span className="font-data">{toko.emailOwner}</span>
           </p>
         </div>
         <TokoStatusActions id={toko.id} status={toko.status} />
       </div>
-
       {/* Pantauan cepat */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className={kartu}>
@@ -135,7 +131,6 @@ export default async function TokoDetailPage({ params }: { params: Promise<{ id:
           <p className="mt-1 font-heading text-2xl font-bold">{statistik.logToko}</p>
         </div>
       </div>
-
       {/* Info + langganan */}
       <div className="grid gap-4 lg:grid-cols-2">
         <div className={kartu}>
@@ -160,7 +155,6 @@ export default async function TokoDetailPage({ params }: { params: Promise<{ id:
             </div>
           </div>
         </div>
-
         <div className={kartu}>
           <h2 className="font-heading text-base font-bold">Langganan</h2>
           {langganan ? (
@@ -183,26 +177,23 @@ export default async function TokoDetailPage({ params }: { params: Promise<{ id:
               </div>
             </div>
           ) : (
-            <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-3 text-sm text-ink-soft dark:text-ink-faint">
               Toko ini belum punya langganan/paket.
             </p>
           )}
         </div>
       </div>
-
       {/* Daftar pengguna toko ini — CRUD + suspend dari panel pengelola */}
       <TokoPenggunaManager
         idToko={toko.id}
         pengguna={pengguna as TokoPenggunaRow[]}
         grups={grups.map((g) => g.namaGrup)}
       />
-
       {/* Invoice & log toko ini */}
       <section className="space-y-3">
         <h2 className="font-heading text-lg font-bold">Invoice Toko</h2>
         <TokoInvoiceTable idToko={toko.id} />
       </section>
-
       <section className="space-y-3">
         <h2 className="font-heading text-lg font-bold">Riwayat & Log Toko Ini</h2>
         <PlatformLogTable params={{ idtoko: String(toko.id) }} />

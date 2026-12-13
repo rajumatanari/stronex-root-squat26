@@ -53,11 +53,8 @@ function rupiah(n: number): string {
 /** Ubah JSON detail mentah backend menjadi kalimat yang bisa dibaca manusia. */
 function kalimatDetail(aksi: string, d: Detail): string {
   if (!d) return "-";
-  const s = (k: string): string | undefined =>
-    typeof d[k] === "string" ? (d[k] as string) : undefined;
-  const n = (k: string): number | undefined =>
-    typeof d[k] === "number" ? (d[k] as number) : undefined;
-
+  const s = (k: string): string | undefined => (typeof d[k] === "string" ? (d[k] as string) : undefined);
+  const n = (k: string): number | undefined => (typeof d[k] === "number" ? (d[k] as number) : undefined);
   switch (aksi) {
     case "INVOICE_GENERATE": {
       const inv = s("nomorInvoice") ?? "-";
@@ -75,8 +72,7 @@ function kalimatDetail(aksi: string, d: Detail): string {
       const inv = s("invoice") ?? "-";
       const tgl = s("perpanjangSampai");
       return (
-        `Pembayaran ${inv} disetujui — langganan diperpanjang` +
-        (tgl ? ` sampai ${humanDate(tgl)}.` : ".")
+        `Pembayaran ${inv} disetujui — langganan diperpanjang` + (tgl ? ` sampai ${humanDate(tgl)}.` : ".")
       );
     }
     case "INVOICE_TOLAK": {
@@ -124,13 +120,13 @@ function kalimatDetail(aksi: string, d: Detail): string {
         alamat: "alamat",
       };
       const ubah = kolom.map((k) => namaKolom[k] ?? k).join(", ");
-      return (
-        `Profil toko (${s("slug") ?? "-"}) diperbarui` + (ubah ? ` — kolom: ${ubah}.` : ".")
-      );
+      return `Profil toko (${s("slug") ?? "-"}) diperbarui` + (ubah ? ` — kolom: ${ubah}.` : ".");
     }
     case "CRON_MANUAL": {
       const expired = Array.isArray(d["expired"]) ? (d["expired"] as unknown[]).length : 0;
-      const dibuat = Array.isArray(d["invoiceDibuat"]) ? (d["invoiceDibuat"] as Record<string, unknown>[]) : [];
+      const dibuat = Array.isArray(d["invoiceDibuat"])
+        ? (d["invoiceDibuat"] as Record<string, unknown>[])
+        : [];
       const baru = dibuat.filter((x) => x && "nomor" in x).length;
       const gagal = dibuat.length - baru;
       return (
@@ -141,7 +137,6 @@ function kalimatDetail(aksi: string, d: Detail): string {
       );
     }
   }
-
   // TOKO_<statusBaru> — detail: {tokoId, slug, dari}
   if (aksi.startsWith("TOKO_")) {
     const status = aksi.slice("TOKO_".length);
@@ -149,7 +144,6 @@ function kalimatDetail(aksi: string, d: Detail): string {
     const slug = s("slug");
     return `Status toko${slug ? ` ${slug}` : ""} diubah: ${dari} → ${status}.`;
   }
-
   // Kode tak dikenal: tampilkan JSON apa adanya agar tidak kehilangan informasi.
   return JSON.stringify(d);
 }
@@ -185,16 +179,15 @@ function PlatformLogTable({ params }: { params?: Record<string, string | undefin
         cell: (c) => {
           const d = c.getValue<Record<string, unknown> | null>();
           return (
-            <span className="block max-w-md break-words text-xs text-slate-600 dark:text-slate-300">
+            <span className="block max-w-md break-words text-xs text-ink-soft dark:text-slate-300">
               {kalimatDetail(c.row.original.aksi, d)}
             </span>
           );
         },
       },
     ],
-    [],
+    []
   );
-
   return (
     <DataTable
       url="/api/platform/log"

@@ -34,15 +34,14 @@ export default function PenyetokkanManager() {
   const qc = useQueryClient();
   const { data: barangList, isPending: barangPending } = useApiList<BarangPilih>(
     ["penyetokkan", "barang"],
-    "/api/kasir/barang",
+    "/api/kasir/barang"
   );
   const { data: riwayat, isPending: riwayatPending } = useApiList<Riwayat>(
     ["penyetokkan"],
-    "/api/penyetokkan",
+    "/api/penyetokkan"
   );
   const [modalOpen, setModalOpen] = useState(false);
   const [baris, setBaris] = useState<Baris[]>([]);
-
   const simpanMutasi = useMutation({
     mutationFn: async (items: { idBarang: number; qty: number }[]) =>
       ambilJson<ApiSukses<{ kode: string; totalInputan: number }>>(
@@ -52,7 +51,7 @@ export default function PenyetokkanManager() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ items }),
         },
-        "Gagal menyimpan",
+        "Gagal menyimpan"
       ),
     onSuccess: (json) => {
       toastSuccess(`Penyetokkan ${json.data.kode} tersimpan (+${json.data.totalInputan} item)`);
@@ -62,11 +61,9 @@ export default function PenyetokkanManager() {
     },
     onError: (e) => toastError(e.message),
   });
-
   function simpan() {
     simpanMutasi.mutate(baris.map((b) => ({ idBarang: b.idBarang, qty: b.qty })));
   }
-
   return (
     <div className="space-y-6">
       <div className="flex justify-end">
@@ -74,21 +71,23 @@ export default function PenyetokkanManager() {
           Nyetok Barang
         </GlassButton>
       </div>
-
       <h2 className="font-heading text-lg font-semibold">
         <i className="fa-solid fa-clock-rotate-left mr-2 text-primary" aria-hidden="true" />
         Riwayat Penyetokkan
       </h2>
-
       {riwayatPending ? (
         <SkeletonTable rows={4} cols={4} />
       ) : (riwayat ?? []).length === 0 ? (
-        <EmptyState icon="fa-solid fa-boxes-stacked" title="Belum ada penyetokkan" description="Riwayat nyetok barang akan tampil di sini." />
+        <EmptyState
+          icon="fa-solid fa-boxes-stacked"
+          title="Belum ada penyetokkan"
+          description="Riwayat nyetok barang akan tampil di sini."
+        />
       ) : (
         <GlassCard className="overflow-x-auto">
           <table className="w-full min-w-[520px] text-left text-sm">
             <thead>
-              <tr className="border-b border-black/5 text-xs uppercase text-slate-500 dark:border-white/10 dark:text-slate-400">
+              <tr className="border-b border-line text-xs uppercase text-ink-soft dark:border-line-dark dark:text-ink-faint">
                 <th className="px-5 py-3 font-heading">Kode</th>
                 <th className="px-5 py-3 font-heading">Tanggal</th>
                 <th className="px-5 py-3 font-heading">Operator</th>
@@ -97,7 +96,7 @@ export default function PenyetokkanManager() {
             </thead>
             <tbody>
               {(riwayat ?? []).map((r) => (
-                <tr key={r.id} className="border-b border-black/5 last:border-b-0 dark:border-white/5">
+                <tr key={r.id} className="border-b border-line last:border-b-0 dark:border-line-dark/70">
                   <td className="px-5 py-3 font-data text-xs">{r.kdPenyetokkan}</td>
                   <td className="px-5 py-3">{tanggalWib(r.tglWktNyetok)}</td>
                   <td className="px-5 py-3">{r.usernameNyetok ?? "-"}</td>
@@ -108,14 +107,13 @@ export default function PenyetokkanManager() {
           </table>
         </GlassCard>
       )}
-
       <GlassModal open={modalOpen} onClose={() => setModalOpen(false)} title="Nyetok Barang" size="lg">
         {barangPending || !barangList ? (
           <SkeletonTable rows={3} cols={3} />
         ) : (
           <div className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-600 dark:text-slate-300">
+              <label className="mb-1.5 block text-sm font-medium text-ink-soft dark:text-slate-300">
                 Pilih Barang
               </label>
               <select
@@ -128,7 +126,7 @@ export default function PenyetokkanManager() {
                   }
                   e.target.value = "";
                 }}
-                className="w-full cursor-pointer appearance-none rounded-xl border border-slate-300/70 bg-white/70 px-4 py-2.5 text-sm dark:border-white/15 dark:bg-white/5 dark:text-slate-100"
+                className="w-full cursor-pointer appearance-none rounded-xl border border-line bg-surface px-4 py-2.5 text-sm dark:border-line-dark dark:bg-surface-dark dark:text-slate-100"
               >
                 <option value="">— Pilih barang —</option>
                 {barangList.map((b) => (
@@ -138,12 +136,14 @@ export default function PenyetokkanManager() {
                 ))}
               </select>
             </div>
-
             {baris.length === 0 ? (
               <EmptyState icon="fa-solid fa-plus" title="Belum ada item" />
             ) : (
               baris.map((b) => (
-                <div key={b.idBarang} className="flex items-center gap-3 rounded-xl border border-black/5 p-3 dark:border-white/10">
+                <div
+                  key={b.idBarang}
+                  className="flex items-center gap-3 rounded-xl border border-line p-3 dark:border-line-dark"
+                >
                   <span className="flex-1 truncate text-sm font-semibold">{b.nama}</span>
                   <input
                     type="number"
@@ -151,29 +151,34 @@ export default function PenyetokkanManager() {
                     value={b.qty}
                     onChange={(e) =>
                       setBaris((p) =>
-                        p.map((x) => (x.idBarang === b.idBarang ? { ...x, qty: Math.max(1, Number(e.target.value)) } : x)),
+                        p.map((x) =>
+                          x.idBarang === b.idBarang ? { ...x, qty: Math.max(1, Number(e.target.value)) } : x
+                        )
                       )
                     }
                     aria-label={`Qty masuk ${b.nama}`}
-                    className="w-20 rounded-lg border border-black/10 px-2 py-1.5 font-data dark:border-white/10 dark:bg-white/5"
+                    className="w-20 rounded-lg border border-line px-2 py-1.5 font-data dark:border-line-dark dark:bg-surface-dark"
                   />
                   <button
                     type="button"
                     onClick={() => setBaris((p) => p.filter((x) => x.idBarang !== b.idBarang))}
                     aria-label={`Hapus ${b.nama}`}
-                    className="cursor-pointer rounded-md p-1.5 text-slate-400 hover:text-destructive"
+                    className="cursor-pointer rounded-md p-1.5 text-ink-faint hover:text-destructive"
                   >
                     <i className="fa-solid fa-xmark" aria-hidden="true" />
                   </button>
                 </div>
               ))
             )}
-
             <div className="flex justify-end gap-2">
               <GlassButton varian="ghost" onClick={() => setModalOpen(false)}>
                 Batal
               </GlassButton>
-              <GlassButton ikon="fa-solid fa-floppy-disk" onClick={simpan} disabled={simpanMutasi.isPending || baris.length === 0}>
+              <GlassButton
+                ikon="fa-solid fa-floppy-disk"
+                onClick={simpan}
+                disabled={simpanMutasi.isPending || baris.length === 0}
+              >
                 {simpanMutasi.isPending ? "Menyimpan…" : "Simpan Penyetokkan"}
               </GlassButton>
             </div>

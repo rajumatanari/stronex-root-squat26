@@ -23,7 +23,7 @@ export default function TokoStatusActions({ id, status }: { id: number; status: 
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ id, status: baru }),
         },
-        "Gagal",
+        "Gagal"
       ),
     onSuccess: (_d, baru) => {
       toastSuccess(`Status toko sekarang ${baru}`);
@@ -31,7 +31,6 @@ export default function TokoStatusActions({ id, status }: { id: number; status: 
     },
     onError: (e) => toastError(e.message),
   });
-
   return (
     <div className="flex flex-wrap gap-2">
       {OPSI.map((o) => (
@@ -46,7 +45,7 @@ export default function TokoStatusActions({ id, status }: { id: number; status: 
           }}
           className={`cursor-pointer rounded-xl px-3 py-2 text-xs font-semibold transition ${
             o.status === status
-              ? "cursor-default border border-black/10 bg-black/5 opacity-60 dark:border-white/10 dark:bg-white/10"
+              ? "cursor-default border border-line bg-surface-muted opacity-60 dark:border-line-dark dark:bg-white/10"
               : "border border-primary/40 text-primary hover:bg-primary/10"
           }`}
         >

@@ -22,7 +22,11 @@ export interface TokoProfil {
 const skema = z.object({
   namaToko: z.string().trim().min(3, "Nama toko minimal 3 karakter").max(150, "Maksimal 150 karakter"),
   emailOwner: z.string().trim().email("Format email tidak valid"),
-  telepon: z.string().trim().max(20, "Maksimal 20 karakter").regex(/^[\d\s()+-]*$/, "Nomor telepon tidak valid"),
+  telepon: z
+    .string()
+    .trim()
+    .max(20, "Maksimal 20 karakter")
+    .regex(/^[\d\s()+-]*$/, "Nomor telepon tidak valid"),
   alamat: z.string().trim().max(500, "Maksimal 500 karakter"),
 });
 type FormInput = z.infer<typeof skema>;
@@ -40,7 +44,6 @@ export default function TokoProfilEditor({ toko }: { toko: TokoProfil }) {
       alamat: toko.alamat ?? "",
     },
   });
-
   // Data server berubah (setelah router.refresh) → sinkronkan ulang form.
   useEffect(() => {
     form.reset({
@@ -50,7 +53,6 @@ export default function TokoProfilEditor({ toko }: { toko: TokoProfil }) {
       alamat: toko.alamat ?? "",
     });
   }, [toko, form]);
-
   const simpan = useMutation({
     mutationFn: async (v: FormInput) =>
       ambilJson<ApiSukses<unknown>>(
@@ -60,7 +62,7 @@ export default function TokoProfilEditor({ toko }: { toko: TokoProfil }) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ id: toko.id, ...v }),
         },
-        "Gagal menyimpan profil",
+        "Gagal menyimpan profil"
       ),
     onSuccess: () => {
       toastSuccess("Profil toko diperbarui");
@@ -69,25 +71,24 @@ export default function TokoProfilEditor({ toko }: { toko: TokoProfil }) {
     },
     onError: (e) => toastError(e.message),
   });
-
   if (!edit) {
     return (
       <div className="mt-3">
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Nama Toko</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">Nama Toko</p>
             <p className="mt-1 text-sm font-medium">{toko.namaToko}</p>
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Email Owner</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">Email Owner</p>
             <p className="mt-1 text-sm font-medium">{toko.emailOwner}</p>
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Telepon</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">Telepon</p>
             <p className="mt-1 text-sm font-medium">{toko.telepon || "-"}</p>
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Alamat</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">Alamat</p>
             <p className="mt-1 text-sm font-medium">{toko.alamat || "-"}</p>
           </div>
         </div>
@@ -102,17 +103,42 @@ export default function TokoProfilEditor({ toko }: { toko: TokoProfil }) {
       </div>
     );
   }
-
   return (
     <form onSubmit={form.handleSubmit((v) => simpan.mutate(v))} className="mt-3 space-y-3" noValidate>
-      <TextInput id="namaToko" label="Nama Toko" error={form.formState.errors.namaToko?.message} {...form.register("namaToko")} />
-      <TextInput id="emailOwner" type="email" label="Email Owner" error={form.formState.errors.emailOwner?.message} {...form.register("emailOwner")} />
+      <TextInput
+        id="namaToko"
+        label="Nama Toko"
+        error={form.formState.errors.namaToko?.message}
+        {...form.register("namaToko")}
+      />
+      <TextInput
+        id="emailOwner"
+        type="email"
+        label="Email Owner"
+        error={form.formState.errors.emailOwner?.message}
+        {...form.register("emailOwner")}
+      />
       <div className="grid gap-3 sm:grid-cols-2">
-        <TextInput id="telepon" label="Telepon" placeholder="08xxxxxxxxxx" error={form.formState.errors.telepon?.message} {...form.register("telepon")} />
-        <TextInput id="alamat" label="Alamat" error={form.formState.errors.alamat?.message} {...form.register("alamat")} />
+        <TextInput
+          id="telepon"
+          label="Telepon"
+          placeholder="08xxxxxxxxxx"
+          error={form.formState.errors.telepon?.message}
+          {...form.register("telepon")}
+        />
+        <TextInput
+          id="alamat"
+          label="Alamat"
+          error={form.formState.errors.alamat?.message}
+          {...form.register("alamat")}
+        />
       </div>
       <div className="flex gap-2">
-        <GlassButton type="submit" ikon="fa-solid fa-floppy-disk" disabled={simpan.isPending || form.formState.isSubmitting}>
+        <GlassButton
+          type="submit"
+          ikon="fa-solid fa-floppy-disk"
+          disabled={simpan.isPending || form.formState.isSubmitting}
+        >
           Simpan
         </GlassButton>
         <button
@@ -122,7 +148,7 @@ export default function TokoProfilEditor({ toko }: { toko: TokoProfil }) {
             setEdit(false);
             form.reset();
           }}
-          className="cursor-pointer rounded-xl border border-black/10 px-4 py-2 text-xs font-semibold text-slate-600 transition hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5"
+          className="cursor-pointer rounded-xl border border-line px-4 py-2 text-xs font-semibold text-ink-soft transition hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-60 dark:border-line-dark dark:text-slate-300 dark:hover:bg-surface-muted/5"
         >
           <i className="fa-solid fa-xmark mr-1.5" aria-hidden="true" />
           Batal

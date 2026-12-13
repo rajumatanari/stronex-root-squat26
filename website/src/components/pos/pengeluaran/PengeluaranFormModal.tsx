@@ -7,11 +7,7 @@ import { z } from "zod";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassModal from "@/components/ui/GlassModal";
 import { SelectInput, TextInput } from "@/components/ui/form/Inputs";
-import {
-  KATEGORI_PENGELUARAN,
-  METODE_PEMBAYARAN,
-  type PengeluaranRow,
-} from "@/lib/types/keuangan";
+import { KATEGORI_PENGELUARAN, METODE_PEMBAYARAN, type PengeluaranRow } from "@/lib/types/keuangan";
 
 const skema = z.object({
   tanggal: z.string().min(1, "Tanggal wajib diisi"),
@@ -51,7 +47,6 @@ export default function PengeluaranFormModal({
       metodeBayar: "TUNAI",
     },
   });
-
   useEffect(() => {
     if (!open) return;
     form.reset({
@@ -63,7 +58,6 @@ export default function PengeluaranFormModal({
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, editTarget]);
-
   return (
     <GlassModal
       open={open}

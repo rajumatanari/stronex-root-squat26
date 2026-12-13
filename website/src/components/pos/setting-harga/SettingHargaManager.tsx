@@ -34,7 +34,6 @@ function rupiah(n: number): string {
 export default function SettingHargaManager() {
   const qc = useQueryClient();
   const [modalTarget, setModalTarget] = useState<BarisHarga | null>(null);
-
   const draftMutasi = useMutation({
     mutationFn: async (v: { target: BarisHarga; input: HargaFormInput }) =>
       ambilJson<ApiSukses<unknown>>(
@@ -48,7 +47,7 @@ export default function SettingHargaManager() {
             potongan: v.input.potongan,
           }),
         },
-        "Gagal menyimpan draft",
+        "Gagal menyimpan draft"
       ),
     onSuccess: (_r, v) => {
       toastSuccess(`Draft harga "${v.target.namaBarang}" tersimpan`);
@@ -57,7 +56,6 @@ export default function SettingHargaManager() {
     },
     onError: (e) => toastError(e.message),
   });
-
   async function simpanDraft(v: HargaFormInput): Promise<void> {
     if (!modalTarget) return;
     try {
@@ -66,7 +64,6 @@ export default function SettingHargaManager() {
       // pesan sudah ditampilkan onError
     }
   }
-
   const terapkanMutasi = useMutation({
     mutationFn: async (b: BarisHarga) =>
       ambilJson<ApiSukses<unknown>>(
@@ -76,7 +73,7 @@ export default function SettingHargaManager() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ idBarang: b.idBarang }),
         },
-        "Gagal menerapkan",
+        "Gagal menerapkan"
       ),
     onSuccess: (_r, b) => {
       toastSuccess(`Harga "${b.namaBarang}" aktif & masuk histori`);
@@ -84,27 +81,23 @@ export default function SettingHargaManager() {
     },
     onError: (e) => toastError(e.message),
   });
-
   async function terapkan(b: BarisHarga) {
     if (
       !(await confirmAksi(
         `Terapkan harga ${rupiah(parseFloat(b.draftHarga ?? "0"))}${b.draftPotongan ? ` (disc ${b.draftPotongan}%)` : ""} untuk "${b.namaBarang}"?`,
         "Harga aktif akan berubah dan tercatat di histori harga.",
-        "Ya, Terapkan",
+        "Ya, Terapkan"
       ))
     )
       return;
     terapkanMutasi.mutate(b);
   }
-
   const kolom: ColumnDef<BarisHarga, unknown>[] = [
     {
       accessorKey: "kdBarang",
       header: "Kode",
       cell: (c) => (
-        <span className="font-data text-xs text-slate-500 dark:text-slate-400">
-          {c.getValue<string>()}
-        </span>
+        <span className="font-data text-xs text-ink-soft dark:text-ink-faint">{c.getValue<string>()}</span>
       ),
     },
     {
@@ -115,7 +108,9 @@ export default function SettingHargaManager() {
     {
       accessorKey: "hargaModal",
       header: "Harga Modal",
-      cell: (c) => <span className="font-data text-slate-500">{rupiah(parseFloat(c.getValue<string>() ?? "0"))}</span>,
+      cell: (c) => (
+        <span className="font-data text-ink-soft">{rupiah(parseFloat(c.getValue<string>() ?? "0"))}</span>
+      ),
     },
     {
       accessorKey: "hargaAktif",
@@ -123,7 +118,7 @@ export default function SettingHargaManager() {
       cell: (c) => {
         const r = c.row.original;
         return r.hargaAktif === null ? (
-          <span className="text-xs italic text-slate-400">belum diatur</span>
+          <span className="text-xs italic text-ink-faint">belum diatur</span>
         ) : (
           <span className="font-data font-semibold">
             {rupiah(parseFloat(r.hargaAktif))}
@@ -139,7 +134,7 @@ export default function SettingHargaManager() {
       cell: (c) => {
         const r = c.row.original;
         return r.draftHarga === null ? (
-          <span className="text-xs text-slate-400">—</span>
+          <span className="text-xs text-ink-faint">—</span>
         ) : (
           <span className="rounded-lg bg-amber-100 px-2.5 py-1 font-data text-xs font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
             {rupiah(parseFloat(r.draftHarga))}
@@ -180,18 +175,16 @@ export default function SettingHargaManager() {
       },
     },
   ];
-
   return (
     <>
-      <GlassCard className="mb-4 flex items-start gap-3 p-4 text-sm text-slate-600 dark:text-slate-300">
+      <GlassCard className="mb-4 flex items-start gap-3 p-4 text-sm text-ink-soft dark:text-slate-300">
         <i className="fa-solid fa-circle-info mt-0.5 text-primary" aria-hidden="true" />
         <p>
-          Alur sistem lama dipertahankan: <b>Atur Harga</b> menyimpan <b>draft</b> dulu
-          → tombol <b>Terapkan</b> mengaktifkan harga &amp; mencatatnya ke histori.
-          Harga modal mengikuti pembelian terakhir secara otomatis.
+          Alur sistem lama dipertahankan: <b>Atur Harga</b> menyimpan <b>draft</b> dulu → tombol{" "}
+          <b>Terapkan</b> mengaktifkan harga &amp; mencatatnya ke histori. Harga modal mengikuti pembelian
+          terakhir secara otomatis.
         </p>
       </GlassCard>
-
       <DataTable
         url="/api/setting-harga"
         queryKey={["settingHarga"]}
@@ -200,7 +193,6 @@ export default function SettingHargaManager() {
         emptyTitle="Data belum ada"
         emptyDescription="Tambahkan barang terlebih dahulu di menu Barang."
       />
-
       <HargaFormModal
         open={modalTarget !== null}
         onClose={() => setModalTarget(null)}

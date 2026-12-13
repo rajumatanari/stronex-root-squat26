@@ -23,7 +23,7 @@ export interface DataCetakLaporan {
 /** Layout cetak laporan (PDF via print CSS) + QR Code verifikasi. */
 export default function CetakLaporan({ data }: { data: DataCetakLaporan }) {
   const qrPayload = [
-    "LPJ-OUTLIXA",
+    "LPJ-STRONEX",
     data.jenisLabel.toUpperCase(),
     data.namaToko,
     `${data.dari} s/d ${data.sampai}`,
@@ -32,39 +32,32 @@ export default function CetakLaporan({ data }: { data: DataCetakLaporan }) {
     `TRX:${data.jumlahTrx}`,
     `CETAK:${data.dibuatPada}`,
   ].join("|");
-
   return (
-    <div className="print-area mx-auto w-full max-w-3xl bg-white p-8 text-slate-900 shadow-inner">
+    <div className="print-area mx-auto w-full max-w-3xl bg-surface p-8 text-slate-900 shadow-inner">
       {/* Kop */}
       <div className="flex items-start justify-between border-b-2 border-black pb-3">
         <div>
-          <h1 className="text-xl font-bold uppercase">{data.namaToko || "Outlixa"}</h1>
+          <h1 className="text-xl font-bold uppercase">{data.namaToko || "STRONEX"}</h1>
           {data.alamatToko && <p className="text-xs">{data.alamatToko}</p>}
           {data.teleponToko && <p className="text-xs">Telp/WA: {data.teleponToko}</p>}
         </div>
         <QrCode value={qrPayload} size={84} ariaLabel="QR verifikasi laporan" />
       </div>
-
       <div className="mt-4 text-center">
-        <h2 className="text-base font-bold uppercase underline">
-          Laporan {data.jenisLabel}
-        </h2>
+        <h2 className="text-base font-bold uppercase underline">Laporan {data.jenisLabel}</h2>
         <p className="text-xs">
           Periode: {data.dari} s/d {data.sampai}
         </p>
       </div>
-
       <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-1 text-xs">
-        <p>No. Print : <b>{data.kodePrint}</b></p>
+        <p>
+          No. Print : <b>{data.kodePrint}</b>
+        </p>
         <p>Dicetak : {data.dibuatPada}</p>
         <p>Oleh : {data.dicetakOleh}</p>
         <p>Jumlah Transaksi : {data.jumlahTrx}</p>
       </div>
-
-      {data.catatan && (
-        <p className="mt-2 text-[10px] italic text-gray-600">{data.catatan}</p>
-      )}
-
+      {data.catatan && <p className="mt-2 text-[10px] italic text-gray-600">{data.catatan}</p>}
       {/* Tabel transaksi */}
       <table className="mt-4 w-full border-collapse text-[11px]">
         <thead>
@@ -72,7 +65,9 @@ export default function CetakLaporan({ data }: { data: DataCetakLaporan }) {
             <th className="border border-gray-400 px-2 py-1">No</th>
             <th className="border border-gray-400 px-2 py-1">Tanggal</th>
             <th className="border border-gray-400 px-2 py-1">Kode</th>
-            <th className="border border-gray-400 px-2 py-1">{data.jenisLabel === "Penjualan" ? "Bayar" : "Supplier"}</th>
+            <th className="border border-gray-400 px-2 py-1">
+              {data.jenisLabel === "Penjualan" ? "Bayar" : "Supplier"}
+            </th>
             <th className="border border-gray-400 px-2 py-1 text-center">Qty</th>
             <th className="border border-gray-400 px-2 py-1 text-right">Total</th>
           </tr>
@@ -98,7 +93,6 @@ export default function CetakLaporan({ data }: { data: DataCetakLaporan }) {
           </tr>
         </tfoot>
       </table>
-
       <div className="mt-6 flex items-end justify-between text-xs">
         <div className="text-center">
           <p>Mengetahui,</p>
@@ -106,7 +100,7 @@ export default function CetakLaporan({ data }: { data: DataCetakLaporan }) {
         </div>
         <div className="text-center text-[10px] text-gray-500">
           <p>Diverifikasi digital via QR Code</p>
-          <p>Outlixa © {new Date().getFullYear()}</p>
+          <p>STRONEX © {new Date().getFullYear()} · ROOT SQUAD</p>
         </div>
       </div>
     </div>

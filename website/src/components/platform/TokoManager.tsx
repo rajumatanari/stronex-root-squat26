@@ -28,9 +28,8 @@ const BADGE: Record<string, string> = {
 export default function TokoManager() {
   const qc = useQueryClient();
   const [periode, setPeriode] = useState(
-    new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jakarta" }).slice(0, 7),
+    new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jakarta" }).slice(0, 7)
   );
-
   const ubahStatusMutasi = useMutation({
     mutationFn: async (v: { t: TokoRow; baru: TokoRow["status"] }) =>
       ambilJson<ApiSukses<unknown>>(
@@ -40,7 +39,7 @@ export default function TokoManager() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ id: v.t.id, status: v.baru }),
         },
-        "Gagal",
+        "Gagal"
       ),
     onSuccess: (_d, v) => {
       toastSuccess(`Status "${v.t.namaToko}" → ${v.baru}`);
@@ -48,19 +47,17 @@ export default function TokoManager() {
     },
     onError: (e) => toastError(e.message),
   });
-
   async function ubahStatus(t: TokoRow, baru: TokoRow["status"]) {
     if (
       !(await confirmAksi(
         `${baru === "SUSPENDED" ? "Suspend" : "Ubah status"} "${t.namaToko}" menjadi ${baru}?`,
         undefined,
-        "Ya, Lanjutkan",
+        "Ya, Lanjutkan"
       ))
     )
       return;
     ubahStatusMutasi.mutate({ t, baru });
   }
-
   const buatInvoiceMutasi = useMutation({
     mutationFn: async (t: TokoRow) =>
       ambilJson<ApiSukses<{ nomorInvoice?: string }>>(
@@ -70,7 +67,7 @@ export default function TokoManager() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ aksi: "generate", idToko: t.id, periode }),
         },
-        "Gagal",
+        "Gagal"
       ),
     onSuccess: (json) => {
       toastSuccess(json.pesan ?? `Invoice ${json.data?.nomorInvoice ?? ""} dibuat`);
@@ -78,11 +75,9 @@ export default function TokoManager() {
     },
     onError: (e) => toastError(e.message),
   });
-
   function buatInvoice(t: TokoRow) {
     buatInvoiceMutasi.mutate(t);
   }
-
   const columns: ColumnDef<TokoRow, unknown>[] = [
     {
       accessorKey: "namaToko",
@@ -90,22 +85,22 @@ export default function TokoManager() {
       cell: (c) => (
         <span>
           <span className="block font-semibold">{c.getValue<string>()}</span>
-          <span className="font-data text-[11px] text-slate-400">{c.row.original.slug}</span>
+          <span className="font-data text-[11px] text-ink-faint">{c.row.original.slug}</span>
         </span>
       ),
     },
     { accessorKey: "emailOwner", header: "Email Owner" },
-    { accessorKey: "jumlahUser", header: "User", cell: (c) => <span className="font-data">{c.getValue<number>()}</span> },
+    {
+      accessorKey: "jumlahUser",
+      header: "User",
+      cell: (c) => <span className="font-data">{c.getValue<number>()}</span>,
+    },
     {
       accessorKey: "status",
       header: "Status",
       cell: (c) => {
         const s = c.getValue<string>();
-        return (
-          <span className={`rounded-full px-3 py-1 text-xs font-semibold ${BADGE[s] ?? ""}`}>
-            {s}
-          </span>
-        );
+        return <span className={`rounded-full px-3 py-1 text-xs font-semibold ${BADGE[s] ?? ""}`}>{s}</span>;
       },
     },
     {
@@ -129,7 +124,7 @@ export default function TokoManager() {
               value={periode}
               onChange={(e) => setPeriode(e.target.value)}
               aria-label="Periode invoice"
-              className="rounded-lg border border-black/10 bg-white/70 px-2 py-1 font-data text-xs dark:border-white/10 dark:bg-white/5"
+              className="rounded-lg border border-line bg-surface px-2 py-1 font-data text-xs dark:border-line-dark dark:bg-surface-dark"
             />
             <button
               type="button"
@@ -164,7 +159,6 @@ export default function TokoManager() {
       },
     },
   ];
-
   return (
     <DataTable
       url="/api/platform/toko"

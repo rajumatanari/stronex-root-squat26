@@ -25,12 +25,11 @@ interface StrukModalProps {
 /** Struk preview + cetak (print CSS — plan.md Fase 3.2). */
 export default function StrukModal({ open, onClose, data }: StrukModalProps) {
   if (!data) return null;
-
   return (
     <GlassModal open={open} onClose={onClose} title="Struk Transaksi" size="sm">
       <div className="space-y-4">
         <div
-          className="print-area mx-auto w-full max-w-72 rounded-lg bg-white p-5 font-data text-[11px] leading-relaxed text-black shadow-inner"
+          className="print-area mx-auto w-full max-w-72 rounded-lg bg-surface p-5 font-data text-[11px] leading-relaxed text-black shadow-inner"
           role="document"
           aria-label="Pratinjau struk"
         >
@@ -71,7 +70,6 @@ export default function StrukModal({ open, onClose, data }: StrukModalProps) {
           </div>
           <p className="mt-3 text-center">~ Semoga Bermanfaat ~</p>
         </div>
-
         <GlassButton ikon="fa-solid fa-print" onClick={() => window.print()} className="w-full">
           Cetak Struk
         </GlassButton>

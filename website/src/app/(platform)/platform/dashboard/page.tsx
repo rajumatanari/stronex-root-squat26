@@ -1,6 +1,5 @@
 import moment from "moment-timezone";
 import GrafikBatang from "@/components/charts/GrafikBatang";
-import WidgetStat from "@/components/dashboard/WidgetStat";
 import { apiGet, sesiPlatform } from "@/lib/backend";
 import { formatRupiah } from "@/lib/format";
 
@@ -14,11 +13,12 @@ interface DataUjiPlatform {
   tokoBaru: { dibuatPada: string | null }[];
 }
 
+const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+
 export default async function PlatformDashboardPage() {
   await sesiPlatform();
   const data = await apiGet<DataUjiPlatform>("/api/dashboard/platform");
   if (!data) return null;
-
   // Grafik pendapatan per bulan (invoice PAID, isi 6 bulan terakhir)
   const pendapatanMap = new Map<string, number>();
   for (let i = 5; i >= 0; i--) {
@@ -30,10 +30,9 @@ export default async function PlatformDashboardPage() {
     }
   }
   const grafikPendapatan = Array.from(pendapatanMap.entries()).map(([k, v]) => ({
-    label: moment(`${k}-01`).format("MMM"),
+    label: BULAN[Number(k.slice(5, 7)) - 1],
     nilai: v,
   }));
-
   // Grafik toko baru per bulan
   const tokoBaruMap = new Map<string, number>();
   for (let i = 5; i >= 0; i--) {
@@ -47,59 +46,60 @@ export default async function PlatformDashboardPage() {
     }
   }
   const grafikTokoBaru = Array.from(tokoBaruMap.entries()).map(([k, v]) => ({
-    label: moment(`${k}-01`).format("MMM"),
+    label: BULAN[Number(k.slice(5, 7)) - 1],
     nilai: v,
   }));
-
-  const stats = [
-    { icon: "fa-solid fa-store", label: "Total Toko", nilai: String(data.toko.total), warna: "text-primary" },
-    { icon: "fa-solid fa-circle-check", label: "Aktif", nilai: String(data.toko.aktif), warna: "text-accent" },
-    { icon: "fa-solid fa-hourglass-half", label: "Trial", nilai: String(data.toko.trial), warna: "text-amber-500" },
-    { icon: "fa-solid fa-ban", label: "Suspended", nilai: String(data.toko.suspended), warna: "text-destructive" },
+  const stats: { label: string; nilai: string; sub?: string }[] = [
+    { label: "Total toko", nilai: String(data.toko.total) },
+    { label: "Toko aktif", nilai: String(data.toko.aktif) },
+    { label: "Masa trial", nilai: String(data.toko.trial) },
+    { label: "Ditangguhkan", nilai: String(data.toko.suspended) },
     {
-      icon: "fa-solid fa-file-invoice-dollar",
-      label: "Tagihan Belum Terbayar",
-      nilai: `${data.tagihan.jumlah} inv`,
-      sub: formatRupiah(data.tagihan.total),
-      warna: "text-secondary",
+      label: "Tagihan terbuka",
+      nilai: String(data.tagihan.jumlah),
+      sub: data.tagihan.jumlah > 0 ? `Total ${formatRupiah(data.tagihan.total)}` : undefined,
     },
     {
-      icon: "fa-solid fa-money-bill-wave",
-      label: "MRR (Langganan Aktif)",
+      label: "Pendapatan berulang",
       nilai: formatRupiah(data.mrr.total),
-      warna: "text-accent",
+      sub: "Dari langganan aktif",
     },
   ];
-
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-heading text-2xl font-bold">Dashboard Platform</h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Pantau seluruh toko pelanggan Outlixa.
+        <h1 className="font-heading text-2xl font-bold tracking-tight text-ink dark:text-white">Dashboard</h1>
+        <p className="mt-1 text-sm text-ink-soft dark:text-ink-faint">
+          Pantau toko, tagihan, dan langganan.
         </p>
       </div>
 
-      {/* Widget statistik beranimasi */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {stats.map((s, i) => (
-          <WidgetStat key={s.label} {...s} urutan={i} />
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line dark:border-line-dark dark:bg-line-dark lg:grid-cols-3">
+        {stats.map((s) => (
+          <div key={s.label} className="bg-surface p-5 dark:bg-surface-dark">
+            <p className="text-xs text-ink-soft dark:text-ink-faint">{s.label}</p>
+            <p className="mt-1.5 font-heading text-xl font-bold tracking-tight tabular-nums text-ink dark:text-white sm:text-2xl">
+              {s.nilai}
+            </p>
+            {s.sub && <p className="mt-0.5 text-xs text-ink-soft dark:text-ink-faint">{s.sub}</p>}
+          </div>
         ))}
       </div>
 
-      {/* Grafik */}
       <div className="grid gap-4 lg:grid-cols-2">
         <GrafikBatang
-          judul="Pendapatan Terbayar (6 Bulan)"
+          judul="Pendapatan terbayar"
+          keterangan="6 bulan terakhir"
           data={grafikPendapatan}
           tipe="rupiah"
-          warna="#059669"
+          warna="#2563EB"
         />
         <GrafikBatang
-          judul="Toko Baru Mendaftar (6 Bulan)"
+          judul="Toko baru"
+          keterangan="6 bulan terakhir"
           data={grafikTokoBaru}
           tipe="angka"
-          warna="#6366F1"
+          warna="#64748B"
           tinggi={260}
         />
       </div>

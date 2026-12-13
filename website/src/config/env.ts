@@ -10,7 +10,7 @@ import { z } from "zod";
  */
 
 const skemaPublik = z.object({
-  NEXT_PUBLIC_APP_NAME: z.string().min(1).default("Outlixa"),
+  NEXT_PUBLIC_APP_NAME: z.string().min(1).default("STRONEX"),
   NEXT_PUBLIC_SITE_URL: z.url().default("http://localhost:3000"),
   NEXT_PUBLIC_TIMEZONE: z.string().min(1).default("Asia/Jakarta"),
 });

@@ -13,29 +13,29 @@ import type { BarangRow, IzinFlags, OpsiSelect } from "@/lib/types/master";
 /** Orkestrator modul Barang — TanStack Query + aksi hapus (plan.md §12). */
 export default function BarangManager({ bolehSimpan, bolehUbah, bolehHapus }: IzinFlags) {
   const queryClient = useQueryClient();
-  const { data: satuanOpsi } = useApiList<
-    { kdSatuan: number; namaSatuan: string },
-    OpsiSelect
-  >(["satuan"], "/api/satuan", {
-    peta: (rows) => rows.map((s) => ({ value: String(s.kdSatuan), label: s.namaSatuan })),
-  });
-  const { data: kategoriOpsi } = useApiList<
-    { kdKategoriBarang: number; kategoriBarang: string },
-    OpsiSelect
-  >(["kategori"], "/api/kategori", {
-    peta: (rows) => [
-      { value: "", label: "— Tanpa kategori —" },
-      ...rows.map((k) => ({ value: String(k.kdKategoriBarang), label: k.kategoriBarang })),
-    ],
-  });
+  const { data: satuanOpsi } = useApiList<{ kdSatuan: number; namaSatuan: string }, OpsiSelect>(
+    ["satuan"],
+    "/api/satuan",
+    {
+      peta: (rows) => rows.map((s) => ({ value: String(s.kdSatuan), label: s.namaSatuan })),
+    }
+  );
+  const { data: kategoriOpsi } = useApiList<{ kdKategoriBarang: number; kategoriBarang: string }, OpsiSelect>(
+    ["kategori"],
+    "/api/kategori",
+    {
+      peta: (rows) => [
+        { value: "", label: "— Tanpa kategori —" },
+        ...rows.map((k) => ({ value: String(k.kdKategoriBarang), label: k.kategoriBarang })),
+      ],
+    }
+  );
   const [modalOpen, setModalOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<BarangRow | null>(null);
-
   function bukaTambah() {
     setEditTarget(null);
     setModalOpen(true);
   }
-
   const simpanMutasi = useMutation({
     mutationFn: async (v: { input: BarangFormInput; foto: File | null }) => {
       const { input, foto } = v;
@@ -53,11 +53,10 @@ export default function BarangManager({ bolehSimpan, bolehUbah, bolehHapus }: Iz
         fd.set("hargaModal", String(input.hargaModal ?? 0));
       }
       if (foto) fd.set("foto", foto);
-
       return ambilJson<ApiSukses<unknown>>(
         "/api/barang",
         { method: editTarget ? "PATCH" : "POST", body: fd },
-        "Gagal menyimpan",
+        "Gagal menyimpan"
       );
     },
     onSuccess: () => {
@@ -67,7 +66,6 @@ export default function BarangManager({ bolehSimpan, bolehUbah, bolehHapus }: Iz
     },
     onError: (e) => toastError(e.message),
   });
-
   async function simpan(v: BarangFormInput, foto: File | null): Promise<void> {
     try {
       await simpanMutasi.mutateAsync({ input: v, foto });
@@ -75,7 +73,6 @@ export default function BarangManager({ bolehSimpan, bolehUbah, bolehHapus }: Iz
       // pesan sudah ditampilkan onError
     }
   }
-
   const hapusMutasi = useMutation({
     mutationFn: async (b: BarangRow) =>
       ambilJson<ApiSukses<unknown>>(`/api/barang?id=${b.id}`, { method: "DELETE" }, "Gagal menghapus"),
@@ -85,13 +82,10 @@ export default function BarangManager({ bolehSimpan, bolehUbah, bolehHapus }: Iz
     },
     onError: (e) => toastError(e.message),
   });
-
   async function hapus(b: BarangRow) {
-    if (!(await confirmHapus(`Hapus "${b.namaBarang}"?`, "Tindakan ini tidak bisa dibatalkan.")))
-      return;
+    if (!(await confirmHapus(`Hapus "${b.namaBarang}"?`, "Tindakan ini tidak bisa dibatalkan."))) return;
     hapusMutasi.mutate(b);
   }
-
   const kolom = buatKolomBarang({
     bolehUbah,
     bolehHapus,
@@ -101,7 +95,6 @@ export default function BarangManager({ bolehSimpan, bolehUbah, bolehHapus }: Iz
     },
     onDelete: hapus,
   });
-
   return (
     <>
       <div className="mb-4 flex items-center justify-end gap-3">
@@ -111,7 +104,6 @@ export default function BarangManager({ bolehSimpan, bolehUbah, bolehHapus }: Iz
           </GlassButton>
         )}
       </div>
-
       <DataTable
         url="/api/barang"
         queryKey="barang"
@@ -127,7 +119,6 @@ export default function BarangManager({ bolehSimpan, bolehUbah, bolehHapus }: Iz
           ) : undefined
         }
       />
-
       <BarangFormModal
         open={modalOpen}
         onClose={() => setModalOpen(false)}

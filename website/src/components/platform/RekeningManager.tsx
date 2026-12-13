@@ -23,10 +23,17 @@ const kosong = { id: 0, namaBank: "", noRekening: "", atasNama: "", isActive: tr
 export default function RekeningManager() {
   const qc = useQueryClient();
   const [form, setForm] = useState<typeof kosong>(kosong);
-
   const columns: ColumnDef<RekeningRow, unknown>[] = [
-    { accessorKey: "namaBank", header: "Bank", cell: (c) => <span className="font-semibold">{c.getValue<string>()}</span> },
-    { accessorKey: "noRekening", header: "No. Rekening", cell: (c) => <span className="font-data">{c.getValue<string>()}</span> },
+    {
+      accessorKey: "namaBank",
+      header: "Bank",
+      cell: (c) => <span className="font-semibold">{c.getValue<string>()}</span>,
+    },
+    {
+      accessorKey: "noRekening",
+      header: "No. Rekening",
+      cell: (c) => <span className="font-data">{c.getValue<string>()}</span>,
+    },
     { accessorKey: "atasNama", header: "Atas Nama" },
     {
       accessorKey: "isActive",
@@ -36,7 +43,7 @@ export default function RekeningManager() {
           className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
             c.getValue<boolean>()
               ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
-              : "bg-slate-200 text-slate-600 dark:bg-white/10 dark:text-slate-400"
+              : "bg-slate-200 text-ink-soft dark:bg-white/10 dark:text-ink-faint"
           }`}
         >
           {c.getValue<boolean>() ? "Aktif" : "Nonaktif"}
@@ -70,7 +77,6 @@ export default function RekeningManager() {
       },
     },
   ];
-
   const simpanMutasi = useMutation({
     mutationFn: async (v: typeof kosong) =>
       ambilJson<ApiSukses<unknown>>(
@@ -80,7 +86,7 @@ export default function RekeningManager() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(v),
         },
-        "Gagal menyimpan",
+        "Gagal menyimpan"
       ),
     onSuccess: () => {
       toastSuccess("Rekening tersimpan");
@@ -89,13 +95,12 @@ export default function RekeningManager() {
     },
     onError: (e) => toastError(e.message),
   });
-
   const hapusMutasi = useMutation({
     mutationFn: async (r: RekeningRow) =>
       ambilJson<ApiSukses<unknown>>(
         `/api/platform/rekening?id=${r.id}`,
         { method: "DELETE" },
-        "Gagal menghapus",
+        "Gagal menghapus"
       ),
     onSuccess: () => {
       toastSuccess("Terhapus");
@@ -103,12 +108,10 @@ export default function RekeningManager() {
     },
     onError: (e) => toastError(e.message),
   });
-
   async function hapus(r: RekeningRow) {
     if (!(await confirmHapus(`Hapus rekening ${r.namaBank} ${r.noRekening}?`))) return;
     hapusMutasi.mutate(r);
   }
-
   return (
     <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
       {/* Form */}
@@ -119,13 +122,13 @@ export default function RekeningManager() {
         <div className="space-y-3 text-sm">
           {(["namaBank", "noRekening", "atasNama"] as const).map((f) => (
             <label key={f} className="block">
-              <span className="mb-1 block text-xs font-medium text-slate-500">
+              <span className="mb-1 block text-xs font-medium text-ink-soft">
                 {f === "namaBank" ? "Nama Bank" : f === "noRekening" ? "Nomor Rekening" : "Atas Nama"}
               </span>
               <input
                 value={form[f]}
                 onChange={(e) => setForm({ ...form, [f]: e.target.value })}
-                className="w-full rounded-lg border border-black/10 bg-white/70 px-3 py-2 dark:border-white/10 dark:bg-white/5"
+                className="w-full rounded-lg border border-line bg-surface px-3 py-2 dark:border-line-dark dark:bg-surface-dark"
               />
             </label>
           ))}
@@ -150,7 +153,6 @@ export default function RekeningManager() {
           </div>
         </div>
       </GlassCard>
-
       {/* Daftar */}
       <div>
         <DataTable

@@ -27,7 +27,7 @@ const STATUS_BADGE: Record<string, string> = {
   MENUNGGU_VERIFIKASI: "bg-blue-100 text-blue-800 dark:bg-blue-500/15 dark:text-blue-300",
   PAID: "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300",
   OVERDUE: "bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300",
-  DIBATALKAN: "bg-slate-200 text-slate-600 dark:bg-white/10 dark:text-slate-400",
+  DIBATALKAN: "bg-slate-200 text-ink-soft dark:bg-white/10 dark:text-ink-faint",
 };
 
 /** Verifikasi pembayaran invoice + generate manual. */
@@ -36,7 +36,6 @@ export default function InvoiceManager() {
   const [bukti, setBukti] = useState<string | null>(null);
   const [tolakTarget, setTolakTarget] = useState<InvoiceRow | null>(null);
   const [alasan, setAlasan] = useState("");
-
   const aksiMutasi = useMutation({
     mutationFn: async (v: { body: Record<string, unknown>; suksesMsg: string }) =>
       ambilJson<ApiSukses<unknown>>(
@@ -46,7 +45,7 @@ export default function InvoiceManager() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(v.body),
         },
-        "Gagal",
+        "Gagal"
       ),
     onSuccess: (_d, v) => {
       toastSuccess(v.suksesMsg);
@@ -54,7 +53,6 @@ export default function InvoiceManager() {
     },
     onError: (e) => toastError(e.message),
   });
-
   async function aksi(body: Record<string, unknown>, suksesMsg: string): Promise<boolean> {
     try {
       await aksiMutasi.mutateAsync({ body, suksesMsg });
@@ -64,21 +62,32 @@ export default function InvoiceManager() {
       return false;
     }
   }
-
   const columns: Array<ColumnDef<InvoiceRow>> = [
-    { accessorKey: "nomorInvoice", header: "Nomor", cell: (c) => <span className="font-data text-xs">{c.getValue<string>()}</span> },
+    {
+      accessorKey: "nomorInvoice",
+      header: "Nomor",
+      cell: (c) => <span className="font-data text-xs">{c.getValue<string>()}</span>,
+    },
     {
       id: "toko",
       header: "Toko",
       cell: (c) => c.row.original.toko?.nama ?? "-",
     },
-    { accessorKey: "periode", header: "Periode", cell: (c) => <span className="font-data">{c.getValue<string>()}</span> },
+    {
+      accessorKey: "periode",
+      header: "Periode",
+      cell: (c) => <span className="font-data">{c.getValue<string>()}</span>,
+    },
     {
       accessorKey: "total",
       header: "Total",
       cell: (c) => (
         <span className="font-data font-semibold">
-          {new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 }).format(parseFloat(c.getValue<string>()))}
+          {new Intl.NumberFormat("id-ID", {
+            style: "currency",
+            currency: "IDR",
+            minimumFractionDigits: 0,
+          }).format(parseFloat(c.getValue<string>()))}
         </span>
       ),
     },
@@ -86,7 +95,9 @@ export default function InvoiceManager() {
       accessorKey: "status",
       header: "Status",
       cell: (c) => (
-        <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_BADGE[c.getValue<string>()] ?? ""}`}>
+        <span
+          className={`rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_BADGE[c.getValue<string>()] ?? ""}`}
+        >
           {c.getValue<string>().replace("_", " ")}
         </span>
       ),
@@ -105,7 +116,7 @@ export default function InvoiceManager() {
             Lihat
           </button>
         ) : (
-          <span className="text-xs text-slate-400">—</span>
+          <span className="text-xs text-ink-faint">—</span>
         ),
     },
     {
@@ -122,8 +133,17 @@ export default function InvoiceManager() {
                 ikon="fa-solid fa-check"
                 className="!px-3 !py-1.5 !text-xs"
                 onClick={async () => {
-                  if (await confirmAksi(`Verifikasi ${inv.nomorInvoice}?`, "Langganan toko diperpanjang 30 hari.", "Ya, Verifikasi")) {
-                    await aksi({ aksi: "verifikasi", idInvoice: inv.id }, `Invoice ${inv.nomorInvoice} diverifikasi & langganan diperpanjang`);
+                  if (
+                    await confirmAksi(
+                      `Verifikasi ${inv.nomorInvoice}?`,
+                      "Langganan toko diperpanjang 30 hari.",
+                      "Ya, Verifikasi"
+                    )
+                  ) {
+                    await aksi(
+                      { aksi: "verifikasi", idInvoice: inv.id },
+                      `Invoice ${inv.nomorInvoice} diverifikasi & langganan diperpanjang`
+                    );
                   }
                 }}
               >
@@ -151,7 +171,7 @@ export default function InvoiceManager() {
                   await aksi({ aksi: "batalkan", idInvoice: inv.id }, "Invoice dibatalkan");
                 }
               }}
-              className="cursor-pointer rounded-lg border border-black/10 px-2.5 py-1.5 text-xs text-slate-500 hover:bg-black/5 dark:border-white/10 dark:hover:bg-white/10"
+              className="cursor-pointer rounded-lg border border-line px-2.5 py-1.5 text-xs text-ink-soft hover:bg-surface-muted dark:border-line-dark dark:hover:bg-surface-muted/10"
             >
               Batalkan
             </button>
@@ -161,7 +181,6 @@ export default function InvoiceManager() {
       },
     },
   ];
-
   return (
     <>
       <DataTable
@@ -171,7 +190,6 @@ export default function InvoiceManager() {
         pageSize={12}
         emptyTitle="Belum ada invoice"
       />
-
       {/* Modal lihat bukti */}
       <GlassModal open={bukti !== null} onClose={() => setBukti(null)} title="Bukti Transfer" size="md">
         {bukti && (
@@ -179,9 +197,13 @@ export default function InvoiceManager() {
           <img src={bukti} alt="Bukti transfer" className="mx-auto max-h-[70vh] rounded-xl" />
         )}
       </GlassModal>
-
       {/* Modal alasan tolak */}
-      <GlassModal open={tolakTarget !== null} onClose={() => setTolakTarget(null)} title={`Tolak ${tolakTarget?.nomorInvoice ?? ""}`} size="sm">
+      <GlassModal
+        open={tolakTarget !== null}
+        onClose={() => setTolakTarget(null)}
+        title={`Tolak ${tolakTarget?.nomorInvoice ?? ""}`}
+        size="sm"
+      >
         <div className="space-y-4">
           <TextInput
             id="alasan"
@@ -196,7 +218,12 @@ export default function InvoiceManager() {
               disabled={alasan.trim().length < 3}
               onClick={async () => {
                 if (!tolakTarget) return;
-                if (await aksi({ aksi: "tolak", idInvoice: tolakTarget.id, alasan }, "Bukti ditolak — kembali UNPAID")) {
+                if (
+                  await aksi(
+                    { aksi: "tolak", idInvoice: tolakTarget.id, alasan },
+                    "Bukti ditolak — kembali UNPAID"
+                  )
+                ) {
                   setTolakTarget(null);
                 }
               }}

@@ -23,7 +23,6 @@ export default function KasirPOS({ namaToko, kasir }: KasirPOSProps) {
   const [keranjang, setKeranjang] = useState<KeranjangItem[]>([]);
   const [bayarOpen, setBayarOpen] = useState(false);
   const [struk, setStruk] = useState<DataStruk | null>(null);
-
   function tambah(b: BarangKasir) {
     setKeranjang((prev) => {
       const ada = prev.find((i) => i.idBarang === b.id);
@@ -45,7 +44,6 @@ export default function KasirPOS({ namaToko, kasir }: KasirPOSProps) {
       ];
     });
   }
-
   function ubahQty(idBarang: number, qty: number) {
     if (qty <= 0) {
       setKeranjang((p) => p.filter((i) => i.idBarang !== idBarang));
@@ -53,7 +51,6 @@ export default function KasirPOS({ namaToko, kasir }: KasirPOSProps) {
     }
     setKeranjang((p) => p.map((i) => (i.idBarang === idBarang ? { ...i, qty } : i)));
   }
-
   async function sukses(hasil: { kode: string; subTotal: number; kembalian: number }) {
     setBayarOpen(false);
     const items = keranjang.map((i) => ({
@@ -81,7 +78,6 @@ export default function KasirPOS({ namaToko, kasir }: KasirPOSProps) {
     void queryClient.invalidateQueries({ queryKey: ["kasirBarang"] });
     void queryClient.invalidateQueries({ queryKey: ["barang"] });
   }
-
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
       <KasirGrid barang={barang ?? null} onPilih={tambah} />
@@ -96,7 +92,6 @@ export default function KasirPOS({ namaToko, kasir }: KasirPOSProps) {
           onBayar={() => setBayarOpen(true)}
         />
       </div>
-
       <BayarModal open={bayarOpen} onClose={() => setBayarOpen(false)} items={keranjang} onSukses={sukses} />
       <StrukModal open={struk !== null} onClose={() => setStruk(null)} data={struk} />
     </div>

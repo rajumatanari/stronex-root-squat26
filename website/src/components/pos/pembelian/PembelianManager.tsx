@@ -32,7 +32,7 @@ export default function PembelianManager() {
   const qc = useQueryClient();
   const { data: barangList = [], isPending: barangPending } = useApiList<BarangPilih>(
     ["kasirBarang"],
-    "/api/kasir/barang",
+    "/api/kasir/barang"
   );
   const { data: supplierOpsi } = useApiList<{ id: number; namaSuplier: string }, Opsi>(
     ["supplier", "opsi"],
@@ -42,17 +42,15 @@ export default function PembelianManager() {
         { value: "", label: "— Tanpa supplier —" },
         ...rows.map((s) => ({ value: String(s.id), label: s.namaSuplier })),
       ],
-    },
+    }
   );
   const [modalOpen, setModalOpen] = useState(false);
   const [idSuplier, setIdSuplier] = useState("");
   const [baris, setBaris] = useState<ItemBaris[]>([]);
-
   function tambahBaris(b: BarangPilih) {
     if (baris.some((x) => x.idBarang === b.id)) return;
     setBaris((p) => [...p, { idBarang: b.id, nama: b.namaBarang, qty: 1, hargaBeli: 0 }]);
   }
-
   const simpanMutasi = useMutation({
     mutationFn: () =>
       ambilJson<ApiSukses<{ kode: string }>>(
@@ -65,7 +63,7 @@ export default function PembelianManager() {
             items: baris.map((b) => ({ idBarang: b.idBarang, qty: b.qty, hargaBeli: b.hargaBeli })),
           }),
         },
-        "Gagal menyimpan pembelian",
+        "Gagal menyimpan pembelian"
       ),
     onSuccess: (json) => {
       toastSuccess(`Pembelian ${json.data.kode} tersimpan — stok bertambah`);
@@ -78,12 +76,11 @@ export default function PembelianManager() {
       // Alur sistem lama §2.2: notifikasi review Setting Harga
       alertInfo(
         "Review Setting Harga",
-        "Harga modal barang telah diperbarui dari pembelian ini. Jangan lupa tinjau harga jual di menu Setting Harga!",
+        "Harga modal barang telah diperbarui dari pembelian ini. Jangan lupa tinjau harga jual di menu Setting Harga!"
       );
     },
     onError: (e) => toastError(e.message),
   });
-
   return (
     <div className="space-y-6">
       <div className="flex justify-end">
@@ -91,20 +88,13 @@ export default function PembelianManager() {
           Pembelian Baru
         </GlassButton>
       </div>
-
       <section>
         <h2 className="mb-3 font-heading text-lg font-semibold">
           <i className="fa-solid fa-clock-rotate-left mr-2 text-primary" aria-hidden="true" />
           Riwayat Pembelian
         </h2>
-        <RiwayatTransaksi
-          apiPath="/api/pembelian"
-          kodeField="kdTansaksiBeli"
-          judul="Pembelian"
-          bolehHapus
-        />
+        <RiwayatTransaksi apiPath="/api/pembelian" kodeField="kdTansaksiBeli" judul="Pembelian" bolehHapus />
       </section>
-
       <GlassModal open={modalOpen} onClose={() => setModalOpen(false)} title="Transaksi Pembelian" size="lg">
         {barangPending ? (
           <div className="space-y-3">
@@ -120,9 +110,8 @@ export default function PembelianManager() {
               value={idSuplier}
               onChange={(e) => setIdSuplier(e.target.value)}
             />
-
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-600 dark:text-slate-300">
+              <label className="mb-1.5 block text-sm font-medium text-ink-soft dark:text-slate-300">
                 Tambah Barang
               </label>
               <select
@@ -133,7 +122,7 @@ export default function PembelianManager() {
                   if (b) tambahBaris(b);
                   e.target.value = "";
                 }}
-                className="w-full cursor-pointer appearance-none rounded-xl border border-slate-300/70 bg-white/70 px-4 py-2.5 text-sm dark:border-white/15 dark:bg-white/5 dark:text-slate-100"
+                className="w-full cursor-pointer appearance-none rounded-xl border border-line bg-surface px-4 py-2.5 text-sm dark:border-line-dark dark:bg-surface-dark dark:text-slate-100"
               >
                 <option value="">— Pilih barang —</option>
                 {barangList.map((b) => (
@@ -143,14 +132,17 @@ export default function PembelianManager() {
                 ))}
               </select>
             </div>
-
             {baris.length === 0 ? (
-              <EmptyState icon="fa-solid fa-bag-shopping" title="Belum ada item" description="Pilih barang di atas untuk ditambahkan." />
+              <EmptyState
+                icon="fa-solid fa-bag-shopping"
+                title="Belum ada item"
+                description="Pilih barang di atas untuk ditambahkan."
+              />
             ) : (
-              <div className="overflow-x-auto rounded-xl border border-black/5 dark:border-white/10">
+              <div className="overflow-x-auto rounded-xl border border-line dark:border-line-dark">
                 <table className="w-full min-w-[520px] text-sm">
                   <thead>
-                    <tr className="border-b text-xs uppercase text-slate-500 dark:border-white/10 dark:text-slate-400">
+                    <tr className="border-b text-xs uppercase text-ink-soft dark:border-line-dark dark:text-ink-faint">
                       <th className="px-3 py-2.5 text-left font-heading">Barang</th>
                       <th className="px-3 py-2.5 font-heading">Qty</th>
                       <th className="px-3 py-2.5 font-heading">Harga Beli</th>
@@ -159,7 +151,7 @@ export default function PembelianManager() {
                   </thead>
                   <tbody>
                     {baris.map((b) => (
-                      <tr key={b.idBarang} className="border-b last:border-b-0 dark:border-white/5">
+                      <tr key={b.idBarang} className="border-b last:border-b-0 dark:border-line-dark/70">
                         <td className="px-3 py-2 font-medium">{b.nama}</td>
                         <td className="px-3 py-2 text-center">
                           <input
@@ -169,12 +161,14 @@ export default function PembelianManager() {
                             onChange={(e) =>
                               setBaris((p) =>
                                 p.map((x) =>
-                                  x.idBarang === b.idBarang ? { ...x, qty: Math.max(1, Number(e.target.value)) } : x,
-                                ),
+                                  x.idBarang === b.idBarang
+                                    ? { ...x, qty: Math.max(1, Number(e.target.value)) }
+                                    : x
+                                )
                               )
                             }
                             aria-label={`Qty ${b.nama}`}
-                            className="w-16 rounded-lg border border-black/10 px-2 py-1 font-data dark:border-white/10 dark:bg-white/5"
+                            className="w-16 rounded-lg border border-line px-2 py-1 font-data dark:border-line-dark dark:bg-surface-dark"
                           />
                         </td>
                         <td className="px-3 py-2">
@@ -186,12 +180,14 @@ export default function PembelianManager() {
                             onChange={(e) =>
                               setBaris((p) =>
                                 p.map((x) =>
-                                  x.idBarang === b.idBarang ? { ...x, hargaBeli: Math.max(0, Number(e.target.value)) } : x,
-                                ),
+                                  x.idBarang === b.idBarang
+                                    ? { ...x, hargaBeli: Math.max(0, Number(e.target.value)) }
+                                    : x
+                                )
                               )
                             }
                             aria-label={`Harga beli ${b.nama}`}
-                            className="w-28 rounded-lg border border-black/10 px-2 py-1 font-data dark:border-white/10 dark:bg-white/5"
+                            className="w-28 rounded-lg border border-line px-2 py-1 font-data dark:border-line-dark dark:bg-surface-dark"
                           />
                         </td>
                         <td className="px-3 py-2 text-right">
@@ -199,7 +195,7 @@ export default function PembelianManager() {
                             type="button"
                             onClick={() => setBaris((p) => p.filter((x) => x.idBarang !== b.idBarang))}
                             aria-label={`Hapus ${b.nama}`}
-                            className="cursor-pointer rounded-md p-1.5 text-slate-400 hover:text-destructive"
+                            className="cursor-pointer rounded-md p-1.5 text-ink-faint hover:text-destructive"
                           >
                             <i className="fa-solid fa-xmark" aria-hidden="true" />
                           </button>
@@ -210,7 +206,6 @@ export default function PembelianManager() {
                 </table>
               </div>
             )}
-
             <div className="flex justify-end gap-2">
               <GlassButton varian="ghost" onClick={() => setModalOpen(false)}>
                 Batal

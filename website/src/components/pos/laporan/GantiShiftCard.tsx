@@ -28,17 +28,15 @@ export default function GantiShiftCard({ kasir, namaToko }: GantiShiftCardProps)
     total: number;
     tgl: string;
   } | null>(null);
-
   const gantiShiftMutasi = useMutation({
     mutationFn: async () => {
       // Ringkasan penjualan hari ini
       const jsonLap = await ambilJson<ApiSukses<RingkasanHari>>(
         "/api/laporan/penjualan",
         undefined,
-        "Gagal memuat ringkasan",
+        "Gagal memuat ringkasan"
       );
       const total: number = jsonLap.data.ringkasan.harian;
-
       // Catat histori ganti shift
       const json = await ambilJson<ApiSukses<{ kode: string }>>(
         "/api/laporan/histori-print",
@@ -47,9 +45,8 @@ export default function GantiShiftCard({ kasir, namaToko }: GantiShiftCardProps)
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ jenis: "gantishift" }),
         },
-        "Gagal mencatat ganti shift",
+        "Gagal mencatat ganti shift"
       );
-
       return { kode: json.data.kode, total };
     },
     onSuccess: (h) => {
@@ -59,21 +56,18 @@ export default function GantiShiftCard({ kasir, namaToko }: GantiShiftCardProps)
     },
     onError: (e) => toastError(e.message),
   });
-
   function cetakGantiShift() {
     gantiShiftMutasi.mutate();
   }
-
   return (
     <>
       <GlassButton varian="ghost" ikon="fa-solid fa-right-left" onClick={cetakGantiShift}>
         Ganti Shift
       </GlassButton>
-
       <GlassModal open={open} onClose={() => setOpen(false)} title="Struk Ganti Shift" size="sm">
         {data && (
           <div className="space-y-4">
-            <div className="print-area mx-auto w-full max-w-72 bg-white p-5 font-data text-[11px] leading-relaxed text-black shadow-inner">
+            <div className="print-area mx-auto w-full max-w-72 bg-surface p-5 font-data text-[11px] leading-relaxed text-black shadow-inner">
               <div className="text-center">
                 <p className="font-bold uppercase">{namaToko}</p>
                 <p>STRUK GANTI SHIFT</p>
@@ -91,14 +85,13 @@ export default function GantiShiftCard({ kasir, namaToko }: GantiShiftCardProps)
               </div>
               <div className="mt-3 flex items-center gap-3 border-t border-dashed border-black/40 pt-3">
                 <QrCode
-                  value={`SHIFT-OUTLIXA|${namaToko}|NO:${data.kode}|KASIR:${kasir}|TOTAL:${data.total}|CETAK:${data.tgl}`}
+                  value={`SHIFT-STRONEX|${namaToko}|NO:${data.kode}|KASIR:${kasir}|TOTAL:${data.total}|CETAK:${data.tgl}`}
                   size={72}
                   ariaLabel="QR verifikasi ganti shift"
                 />
                 <p>Scan untuk verifikasi. Terima kasih atas kerjanya!</p>
               </div>
             </div>
-
             <div className="flex justify-end gap-2 no-print">
               <GlassButton varian="ghost" onClick={() => setOpen(false)}>
                 Tutup

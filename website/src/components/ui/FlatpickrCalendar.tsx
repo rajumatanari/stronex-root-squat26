@@ -33,20 +33,11 @@ export default function FlatpickrCalendar({
 }: FlatpickrCalendarProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const fpRef = useRef<flatpickr.Instance | null>(null);
-
   const fmt =
     dateFormat ??
-    (mode === "month"
-      ? "F Y"
-      : enableTime
-        ? "d/m/Y H:i"
-        : mode === "range"
-          ? "d/m/Y s/d d/m/Y"
-          : "d/m/Y");
-
+    (mode === "month" ? "F Y" : enableTime ? "d/m/Y H:i" : mode === "range" ? "d/m/Y s/d d/m/Y" : "d/m/Y");
   useEffect(() => {
     if (!inputRef.current) return;
-
     fpRef.current = flatpickr(inputRef.current, {
       mode: mode === "month" ? "single" : (mode as "single" | "range" | "multiple"),
       dateFormat: fmt,
@@ -65,14 +56,12 @@ export default function FlatpickrCalendar({
         }
       },
     });
-
     return () => {
       fpRef.current?.destroy();
       fpRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, fmt]);
-
   // Sinkron nilai dari luar (RHF reset dll)
   useEffect(() => {
     if (!fpRef.current || value === undefined) return;
@@ -82,7 +71,6 @@ export default function FlatpickrCalendar({
       fpRef.current.setDate(incoming, false);
     }
   }, [value]);
-
   return (
     <div className={`relative ${className}`}>
       <input
@@ -90,11 +78,11 @@ export default function FlatpickrCalendar({
         type="text"
         placeholder={placeholder}
         aria-label={ariaLabel}
-        className="w-full cursor-pointer rounded-xl border border-slate-300/70 bg-white/70 px-4 py-2.5 pr-10 text-sm text-slate-800 backdrop-blur-xl transition-colors placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 dark:border-white/15 dark:bg-white/5 dark:text-slate-100 dark:placeholder:text-slate-500"
+        className="w-full cursor-pointer rounded-xl border border-line bg-surface px-4 py-2.5 pr-10 text-sm text-ink  transition-colors placeholder:text-ink-faint focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 dark:border-line-dark dark:bg-surface-dark dark:text-slate-100 dark:placeholder:text-ink-soft"
         readOnly
       />
       <i
-        className="fa-solid fa-calendar-days pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500"
+        className="fa-solid fa-calendar-days pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-faint dark:text-ink-soft"
         aria-hidden="true"
       />
     </div>

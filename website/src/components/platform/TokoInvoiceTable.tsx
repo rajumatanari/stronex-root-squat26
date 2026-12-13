@@ -24,7 +24,7 @@ const BADGE_STATUS: Record<string, string> = {
   MENUNGGU_VERIFIKASI: "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300",
   PAID: "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300",
   UNPAID: "bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300",
-  DIBATALKAN: "bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300",
+  DIBATALKAN: "bg-slate-100 text-ink-soft dark:bg-white/10 dark:text-slate-300",
 };
 
 function rupiah(nilai: string | number): string {
@@ -65,16 +65,13 @@ export default function TokoInvoiceTable({ idToko }: { idToko: number }) {
         header: "Jatuh Tempo",
         cell: (c) => (
           <span className="font-data text-xs">
-            {c.getValue<string | null>()
-              ? new Date(c.getValue<string>()).toLocaleDateString("id-ID")
-              : "-"}
+            {c.getValue<string | null>() ? new Date(c.getValue<string>()).toLocaleDateString("id-ID") : "-"}
           </span>
         ),
       },
     ],
-    [],
+    []
   );
-
   return (
     <DataTable
       url="/api/platform/invoice"

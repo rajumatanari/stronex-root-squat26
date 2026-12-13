@@ -53,15 +53,10 @@ const ubahSchema = z
     statusUser: z.enum(["Aktif", "Nonaktif"]),
     kataSandiBaru: z.string(),
   })
-  .refine(
-    (v) =>
-      v.kataSandiBaru === "" ||
-      (v.kataSandiBaru.length >= 6 && v.kataSandiBaru.length <= 72),
-    {
-      message: "Password baru minimal 6 / maksimal 72 karakter (kosongkan bila tidak diubah)",
-      path: ["kataSandiBaru"],
-    },
-  );
+  .refine((v) => v.kataSandiBaru === "" || (v.kataSandiBaru.length >= 6 && v.kataSandiBaru.length <= 72), {
+    message: "Password baru minimal 6 / maksimal 72 karakter (kosongkan bila tidak diubah)",
+    path: ["kataSandiBaru"],
+  });
 type UbahInput = z.infer<typeof ubahSchema>;
 
 /** Kelola (tambah/ubah/status/hapus) pengguna satu toko dari panel pengelola. */
@@ -69,21 +64,22 @@ export default function TokoPenggunaManager({ idToko, pengguna, grups }: Props) 
   const router = useRouter();
   const [tambahOpen, setTambahOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<TokoPenggunaRow | null>(null);
-
-  const opsiGrup = [
-    { value: "", label: "— Pilih —" },
-    ...grups.map((g) => ({ value: g, label: g })),
-  ];
-
+  const opsiGrup = [{ value: "", label: "— Pilih —" }, ...grups.map((g) => ({ value: g, label: g }))];
   const formBuat = useForm<BuatInput>({
     resolver: zodResolver(buatSchema),
-    defaultValues: { namaLengkap: "", namaPengguna: "", email: "", kataSandi: "", ulangiKataSandi: "", grup: "" },
+    defaultValues: {
+      namaLengkap: "",
+      namaPengguna: "",
+      email: "",
+      kataSandi: "",
+      ulangiKataSandi: "",
+      grup: "",
+    },
   });
   const formUbah = useForm<UbahInput>({
     resolver: zodResolver(ubahSchema),
     defaultValues: { namaLengkap: "", grup: "", statusUser: "Aktif", kataSandiBaru: "" },
   });
-
   /* ---------- mutasi (semua -> router.refresh agar data server ikut segar) ---------- */
   const buatMutasi = useMutation({
     mutationFn: async (v: BuatInput) =>
@@ -94,7 +90,7 @@ export default function TokoPenggunaManager({ idToko, pengguna, grups }: Props) 
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ idToko, ...v }),
         },
-        "Gagal menambah pengguna",
+        "Gagal menambah pengguna"
       ),
     onSuccess: (_r, v) => {
       toastSuccess(`Pengguna "${v.namaPengguna}" ditambahkan`);
@@ -103,7 +99,6 @@ export default function TokoPenggunaManager({ idToko, pengguna, grups }: Props) 
     },
     onError: (e) => toastError(e.message),
   });
-
   const ubahMutasi = useMutation({
     mutationFn: async (v: { id: number; input: UbahInput }) =>
       ambilJson<ApiSukses<unknown>>(
@@ -121,7 +116,7 @@ export default function TokoPenggunaManager({ idToko, pengguna, grups }: Props) 
             kataSandiBaru: v.input.kataSandiBaru,
           }),
         },
-        "Gagal menyimpan pengguna",
+        "Gagal menyimpan pengguna"
       ),
     onSuccess: () => {
       toastSuccess("Pengguna diperbarui");
@@ -130,7 +125,6 @@ export default function TokoPenggunaManager({ idToko, pengguna, grups }: Props) 
     },
     onError: (e) => toastError(e.message),
   });
-
   const statusMutasi = useMutation({
     mutationFn: async (p: { id: number; statusUser: string }) =>
       ambilJson<ApiSukses<unknown>>(
@@ -140,21 +134,22 @@ export default function TokoPenggunaManager({ idToko, pengguna, grups }: Props) 
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ id: p.id, idToko, statusUser: p.statusUser }),
         },
-        "Gagal mengubah status",
+        "Gagal mengubah status"
       ),
     onSuccess: (_r, p) => {
-      toastSuccess(p.statusUser === "Aktif" ? "Pengguna diaktifkan kembali" : "Pengguna ditangguhkan (suspend)");
+      toastSuccess(
+        p.statusUser === "Aktif" ? "Pengguna diaktifkan kembali" : "Pengguna ditangguhkan (suspend)"
+      );
       router.refresh();
     },
     onError: (e) => toastError(e.message),
   });
-
   const hapusMutasi = useMutation({
     mutationFn: async (p: TokoPenggunaRow) =>
       ambilJson<ApiSukses<unknown>>(
         `/api/platform/toko/pengguna?id=${p.id}&idToko=${idToko}`,
         { method: "DELETE" },
-        "Gagal menghapus pengguna",
+        "Gagal menghapus pengguna"
       ),
     onSuccess: () => {
       toastSuccess("Pengguna dihapus");
@@ -162,7 +157,6 @@ export default function TokoPenggunaManager({ idToko, pengguna, grups }: Props) 
     },
     onError: (e) => toastError(e.message),
   });
-
   /* ---------- aksi dengan konfirmasi ---------- */
   async function simpanBuat(v: BuatInput): Promise<void> {
     try {
@@ -171,7 +165,6 @@ export default function TokoPenggunaManager({ idToko, pengguna, grups }: Props) 
       // pesan sudah ditampilkan onError
     }
   }
-
   async function simpanUbah(v: UbahInput): Promise<void> {
     if (!editTarget) return;
     try {
@@ -180,7 +173,6 @@ export default function TokoPenggunaManager({ idToko, pengguna, grups }: Props) 
       // pesan sudah ditampilkan onError
     }
   }
-
   async function toggleStatus(p: TokoPenggunaRow): Promise<void> {
     const jadi = p.statusUser === "Aktif" ? "Nonaktif" : "Aktif";
     const pemilik = p.induk && jadi === "Nonaktif";
@@ -191,19 +183,18 @@ export default function TokoPenggunaManager({ idToko, pengguna, grups }: Props) 
             pemilik
               ? "Ini akun induk — memilikinya ditangguhkan juga membuatnya tak bisa masuk ke tokonya terkandang. Pastikan ini memang diinginkan."
               : "Akun ini tidak bisa login sampai diaktifkan kembali.",
-            "Ya, Suspend",
+            "Ya, Suspend"
           )
         : await confirmAksi(`Aktifkan kembali "${p.namaPengguna}"?`, undefined, "Ya, Aktifkan");
     if (!ok) return;
     statusMutasi.mutate({ id: p.id, statusUser: jadi });
   }
-
   async function hapus(p: TokoPenggunaRow): Promise<void> {
     if (p.induk) {
       const ok = await confirmAksi(
         `Hapus akun PEMILIK "${p.namaPengguna}"?`,
         "Akun ini adalah pemilik toko (akun induk). Setelah dihapus, pemilik kehilangan akses login ke toko ini. Lanjutkan?",
-        "Ya, Hapus Pemilik",
+        "Ya, Hapus Pemilik"
       );
       if (!ok) return;
     } else if (!(await confirmHapus(`Hapus pengguna "${p.namaPengguna}"?`))) {
@@ -211,31 +202,28 @@ export default function TokoPenggunaManager({ idToko, pengguna, grups }: Props) 
     }
     hapusMutasi.mutate(p);
   }
-
-  const kartu =
-    "rounded-2xl border border-black/5 bg-white/70 p-5 backdrop-blur-xl dark:border-white/10 dark:bg-white/5";
-
+  const kartu = "rounded-2xl border border-line bg-surface p-5  dark:border-line-dark dark:bg-surface-dark";
   return (
     <section className={kartu}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-heading text-base font-bold">
-            Pengguna Toko <span className="text-slate-400">({pengguna.length})</span>
+            Pengguna Toko <span className="text-ink-faint">({pengguna.length})</span>
           </h2>
-          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-            Akun yang bisa masuk ke POS milik toko ini — kelola mereka
-            langsung dari panel pengelola.
+          <p className="mt-0.5 text-xs text-ink-soft dark:text-ink-faint">
+            Akun yang bisa masuk ke POS milik toko ini — kelola mereka langsung dari panel pengelola.
           </p>
         </div>
         <GlassButton ikon="fa-solid fa-user-plus" onClick={() => setTambahOpen(true)}>
           Tambah Pengguna
         </GlassButton>
       </div>
-
       {pengguna.length === 0 ? (
-        <div className="mt-4 flex flex-col items-center gap-3 rounded-xl border border-dashed border-black/10 py-8 text-center dark:border-white/15">
+        <div className="mt-4 flex flex-col items-center gap-3 rounded-xl border border-dashed border-line py-8 text-center dark:border-line-dark">
           <i className="fa-solid fa-users text-2xl text-slate-300" aria-hidden="true" />
-          <p className="text-sm text-slate-500 dark:text-slate-400">Toko ini belum punya pengguna sama sekali.</p>
+          <p className="text-sm text-ink-soft dark:text-ink-faint">
+            Toko ini belum punya pengguna sama sekali.
+          </p>
           <GlassButton ikon="fa-solid fa-user-plus" onClick={() => setTambahOpen(true)}>
             Tambah Pengguna Pertama
           </GlassButton>
@@ -244,7 +232,7 @@ export default function TokoPenggunaManager({ idToko, pengguna, grups }: Props) 
         <div className="mt-3 overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-xs uppercase tracking-wide text-slate-400">
+              <tr className="text-left text-xs uppercase tracking-wide text-ink-faint">
                 <th className="pb-2 pr-3 font-semibold">Pengguna</th>
                 <th className="pb-2 pr-3 font-semibold">Email</th>
                 <th className="pb-2 pr-3 font-semibold">Grup</th>
@@ -257,7 +245,7 @@ export default function TokoPenggunaManager({ idToko, pengguna, grups }: Props) 
               {pengguna.map((u) => (
                 <tr
                   key={u.id}
-                  className={`border-t border-black/5 transition hover:bg-black/[0.02] dark:border-white/10 dark:hover:bg-white/[0.03] ${
+                  className={`border-t border-line transition hover:bg-black/[0.02] dark:border-line-dark dark:hover:bg-surface-muted/[0.03] ${
                     u.induk ? "bg-primary/[0.04] dark:bg-primary/[0.06]" : ""
                   }`}
                 >
@@ -270,7 +258,7 @@ export default function TokoPenggunaManager({ idToko, pengguna, grups }: Props) 
                         </span>
                       )}
                       {u.namaLengkap && (
-                        <span className="text-xs text-slate-500 dark:text-slate-400">({u.namaLengkap})</span>
+                        <span className="text-xs text-ink-soft dark:text-ink-faint">({u.namaLengkap})</span>
                       )}
                     </span>
                   </td>
@@ -286,7 +274,7 @@ export default function TokoPenggunaManager({ idToko, pengguna, grups }: Props) 
                         Aktif
                       </span>
                     ) : (
-                      <span className="rounded-full bg-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 dark:bg-white/10 dark:text-slate-300">
+                      <span className="rounded-full bg-slate-200 px-2.5 py-1 text-xs font-semibold text-ink-soft dark:bg-white/10 dark:text-slate-300">
                         Nonaktif
                       </span>
                     )}
@@ -319,7 +307,9 @@ export default function TokoPenggunaManager({ idToko, pengguna, grups }: Props) 
                         type="button"
                         onClick={() => toggleStatus(u)}
                         disabled={statusMutasi.isPending}
-                        title={u.statusUser === "Aktif" ? "Tangguhkan (nonaktifkan) akun" : "Aktifkan kembali akun"}
+                        title={
+                          u.statusUser === "Aktif" ? "Tangguhkan (nonaktifkan) akun" : "Aktifkan kembali akun"
+                        }
                         className={`cursor-pointer rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition disabled:opacity-50 ${
                           u.statusUser === "Aktif"
                             ? "border-amber-400/60 text-amber-600 hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-500/10"
@@ -350,7 +340,6 @@ export default function TokoPenggunaManager({ idToko, pengguna, grups }: Props) 
           </table>
         </div>
       )}
-
       {/* Modal: tambah pengguna */}
       <GlassModal open={tambahOpen} onClose={() => setTambahOpen(false)} title={`Tambah Pengguna Toko`}>
         <form onSubmit={formBuat.handleSubmit(simpanBuat)} className="space-y-4" noValidate>
@@ -403,7 +392,7 @@ export default function TokoPenggunaManager({ idToko, pengguna, grups }: Props) 
               {...formBuat.register("ulangiKataSandi")}
             />
           </div>
-          <p className="text-xs text-slate-400">Akun baru dibuat langsung dengan status Aktif.</p>
+          <p className="text-xs text-ink-faint">Akun baru dibuat langsung dengan status Aktif.</p>
           <div className="flex justify-end">
             <GlassButton type="submit" disabled={formBuat.formState.isSubmitting || buatMutasi.isPending}>
               Tambah
@@ -411,12 +400,11 @@ export default function TokoPenggunaManager({ idToko, pengguna, grups }: Props) 
           </div>
         </form>
       </GlassModal>
-
       {/* Modal: ubah pengguna (password opsional) */}
       <GlassModal open={editTarget !== null} onClose={() => setEditTarget(null)} title="Ubah Pengguna Toko">
         {editTarget && (
           <form onSubmit={formUbah.handleSubmit(simpanUbah)} className="space-y-4" noValidate>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-ink-faint">
               Mengubah <span className="font-semibold">{editTarget.namaPengguna}</span> ({editTarget.email})
             </p>
             <TextInput

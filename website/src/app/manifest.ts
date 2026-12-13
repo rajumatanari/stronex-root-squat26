@@ -6,11 +6,11 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: app,
     short_name: app,
-    description: `${app} — Smart Business for Every Outlet. SaaS POS Toko, Cafe, Multi Outlet.`,
+    description: `${app} — One Platform. Every Transaction. POS & manajemen bisnis untuk toko, kafe, dan multi-outlet.`,
     start_url: "/",
     display: "standalone",
-    background_color: "#0f172a",
-    theme_color: "#6366F1",
+    background_color: "#F8FAFC",
+    theme_color: "#2563EB",
     icons: [
       {
         src: "/icon.svg",

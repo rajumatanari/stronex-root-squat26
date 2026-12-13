@@ -20,19 +20,18 @@ import { EmptyState } from "@/components/ui/skeleton/Skeleton";
  *
  * DUA MODE:
  * 1. SERVER-SIDE (utama): beri `url` + `queryKey` → komponen mem-fetch
- *    `?page=1&limit=10&q=...` sendiri (dengan debounce pencarian), membuat
- *    kolom `#` (nomor urut = (halaman-1)*limit + baris + 1, hitungan kode —
- *    bukan dari DB), info jumlah, input pencarian, dan paginasi.
- *    Respons API: { ok, data: [...], total } (lihat lib/list-server.ts).
+ *   `?page=1&limit=10&q=...` sendiri (dengan debounce pencarian), membuat
+ *   kolom `#` (nomor urut = (halaman-1)*limit + baris + 1, hitungan kode —
+ *   bukan dari DB), info jumlah, input pencarian, dan paginasi.
+ *   Respons API: { ok, data: [...], total } (lihat lib/list-server.ts).
  * 2. CLIENT-SIDE (warisan): beri `data` → perilaku lama (filter + paginasi
- *    di browser) untuk komponen yang belum berimigrasi.
+ *   di browser) untuk komponen yang belum berimigrasi.
  *
  * Jika data kosong → tabel TIDAK dirender; tampilkan info "Data belum ada".
  */
 
 interface DataTableProps<T> {
   columns: ColumnDef<T, unknown>[];
-
   /* --- mode SERVER-SIDE --- */
   /** Endpoint list (mis. "/api/barang") — wajib beserta queryKey saat mode server. */
   url?: string;
@@ -44,12 +43,10 @@ interface DataTableProps<T> {
   peta?: (rows: unknown[]) => T[];
   /** false → query tidak dijalankan. */
   enabled?: boolean;
-
   /* --- mode CLIENT-SIDE (warisan) --- */
   data?: T[];
   /** Prop lama: teks filter global dari induk. */
   globalFilter?: string;
-
   /* --- bersama --- */
   pageSize?: number;
   emptyState?: ReactNode;
@@ -75,31 +72,35 @@ export default function DataTable<T>({
 }: DataTableProps<T>) {
   // ===== Mode SERVER-SIDE =====
   if (url && queryKey) {
-    return <DataTableServer<T>
-      url={url}
-      queryKey={queryKey}
-      params={params}
-      peta={peta}
-      enabled={enabled}
-      pageSize={pageSize}
+    return (
+      <DataTableServer<T>
+        url={url}
+        queryKey={queryKey}
+        params={params}
+        peta={peta}
+        enabled={enabled}
+        pageSize={pageSize}
+        columns={columns}
+        emptyState={emptyState}
+        emptyTitle={emptyTitle}
+        emptyDescription={emptyDescription}
+        emptyAction={emptyAction}
+      />
+    );
+  }
+  // ===== Mode CLIENT-SIDE (warisan) =====
+  return (
+    <DataTableClient<T>
       columns={columns}
+      data={data ?? []}
+      globalFilter={globalFilter}
+      pageSize={pageSize}
       emptyState={emptyState}
       emptyTitle={emptyTitle}
       emptyDescription={emptyDescription}
       emptyAction={emptyAction}
-    />;
-  }
-  // ===== Mode CLIENT-SIDE (warisan) =====
-  return <DataTableClient<T>
-    columns={columns}
-    data={data ?? []}
-    globalFilter={globalFilter}
-    pageSize={pageSize}
-    emptyState={emptyState}
-    emptyTitle={emptyTitle}
-    emptyDescription={emptyDescription}
-    emptyAction={emptyAction}
-  />;
+    />
+  );
 }
 
 /* =================== SERVER-SIDE =================== */
@@ -135,7 +136,6 @@ function DataTableServer<T>({
   const [cari, setCari] = useState(""); // hasil debounce teks
   const [pageIndex, setPageIndex] = useState(0);
   const [sorting, setSorting] = useState<SortingState>([]);
-
   // Debounce input pencarian 300 ms + reset ke halaman 1 saat ganti kueri
   useEffect(() => {
     const t = setTimeout(() => {
@@ -144,7 +144,6 @@ function DataTableServer<T>({
     }, 300);
     return () => clearTimeout(t);
   }, [teks]);
-
   const qs = useMemo(() => {
     const s = new URLSearchParams();
     s.set("page", String(pageIndex + 1));
@@ -155,7 +154,6 @@ function DataTableServer<T>({
     }
     return s.toString();
   }, [pageIndex, pageSize, cari, params]);
-
   // Kunci query termasuk params agar filter ekstra (dari/sampai/status) tidak
   // membagikan cache/halaman antar kombinasi.
   const keyExtra = useMemo(() => {
@@ -163,14 +161,11 @@ function DataTableServer<T>({
     entri.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
     return entri.map(([k, v]) => `${k}=${v ?? ""}`).join("&");
   }, [params]);
-
   // Filter ekstra (dari/sampai/status) berubah → kembali ke halaman 1
   useEffect(() => {
     setPageIndex(0);
   }, [keyExtra]);
-
   type HasilSukses = ApiSukses<unknown[]> & { total?: number };
-
   const { data: hasil, isPending } = useQuery({
     queryKey: [queryKey, "tabel", pageIndex + 1, pageSize, cari, keyExtra],
     enabled,
@@ -179,7 +174,6 @@ function DataTableServer<T>({
       return json;
     },
   });
-
   // Nomor urut: hitungan kode lintas halaman — (halaman-1)*limit + i + 1
   const nomorColumn = useMemo<ColumnDef<T, unknown>>(
     () => ({
@@ -188,22 +182,15 @@ function DataTableServer<T>({
       enableSorting: false,
       cell: (ctx) => (pageSize > 0 ? pageIndex * pageSize + ctx.row.index + 1 : ctx.row.index + 1),
     }),
-    [pageIndex, pageSize],
+    [pageIndex, pageSize]
   );
-
   const rowsData = useMemo<T[]>(() => {
     const raw = hasil?.data ?? [];
     return peta ? peta(raw) : (raw as T[]);
   }, [hasil, peta]);
-
   const total = hasil?.total ?? 0;
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
-
-  const columns = useMemo(
-    () => [nomorColumn, ...colsAsli],
-    [nomorColumn, colsAsli],
-  );
-
+  const columns = useMemo(() => [nomorColumn, ...colsAsli], [nomorColumn, colsAsli]);
   const table = useReactTable({
     data: rowsData,
     columns,
@@ -215,11 +202,9 @@ function DataTableServer<T>({
     manualFiltering: true,
     pageCount,
   });
-
   const rows = table.getRowModel().rows;
   const mulai = total === 0 ? 0 : pageIndex * pageSize + 1;
   const akhir = Math.min((pageIndex + 1) * pageSize, total);
-
   if (isPending) {
     return (
       <div className="space-y-3">
@@ -229,43 +214,45 @@ function DataTableServer<T>({
       </div>
     );
   }
-
   if (rowsData.length === 0) {
-    return emptyState ?? <EmptyState title={emptyTitle} description={emptyDescription} action={emptyAction} />;
+    return (
+      emptyState ?? <EmptyState title={emptyTitle} description={emptyDescription} action={emptyAction} />
+    );
   }
-
   return (
     <div className="w-full">
       {/* Toolbar: info jumlah + pencarian */}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          Menampilkan <span className="font-semibold text-slate-700 dark:text-slate-200">{mulai}</span>–
-          <span className="font-semibold text-slate-700 dark:text-slate-200">{akhir}</span>{" "}
-          dari <span className="font-semibold text-slate-700 dark:text-slate-200">{total}</span> data
+        <p className="text-sm text-ink-soft dark:text-ink-faint">
+          Menampilkan <span className="font-semibold text-ink dark:text-slate-200">{mulai}</span>–
+          <span className="font-semibold text-ink dark:text-slate-200">{akhir}</span> dari{" "}
+          <span className="font-semibold text-ink dark:text-slate-200">{total}</span> data
         </p>
         <div className="relative w-full sm:w-auto sm:max-w-[16rem]">
-          <i className="fa-solid fa-magnifying-glass pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400" aria-hidden="true" />
+          <i
+            className="fa-solid fa-magnifying-glass pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-ink-faint"
+            aria-hidden="true"
+          />
           <input
             type="search"
             value={teks}
             onChange={(e) => setTeks(e.target.value)}
             placeholder="Cari data…"
             aria-label="Cari data"
-            className="w-full rounded-xl border border-white/20 bg-white/60 py-2 pl-9 pr-3 text-sm outline-none backdrop-blur-xl transition focus:border-primary/60 focus:ring-2 focus:ring-primary/20 dark:border-white/10 dark:bg-slate-900/50 dark:text-slate-200"
+            className="w-full rounded-xl border border-line bg-surface py-2 pl-9 pr-3 text-sm text-ink shadow-soft outline-none transition placeholder:text-ink-faint focus:border-primary focus:ring-2 focus:ring-primary/20 dark:border-line-dark dark:bg-surface-dark dark:text-slate-200"
           />
         </div>
       </div>
-
-      <div className="overflow-x-auto rounded-2xl border border-white/20 bg-white/60 backdrop-blur-xl dark:border-white/10 dark:bg-white/5">
-        <table className="w-full min-w-[640px] text-left text-sm text-slate-700 dark:text-slate-200">
+      <div className="overflow-x-auto rounded-2xl border border-line bg-surface shadow-soft dark:border-line-dark dark:bg-surface-dark">
+        <table className="w-full min-w-[640px] text-left text-sm text-ink dark:text-slate-200">
           <thead>
-            <tr className="border-b border-black/5 dark:border-white/10">
+            <tr className="border-b border-line dark:border-line-dark">
               {table.getHeaderGroups()[0]?.headers.map((header) => {
                 const sortable = header.column.getCanSort();
                 return (
                   <th
                     key={header.id}
-                    className={`px-5 py-3.5 font-heading text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 ${
+                    className={`px-5 py-3.5 font-heading text-xs font-semibold uppercase tracking-wider text-ink-faint dark:text-ink-faint ${
                       sortable ? "cursor-pointer select-none" : ""
                     }`}
                     onClick={sortable ? header.column.getToggleSortingHandler() : undefined}
@@ -294,7 +281,7 @@ function DataTableServer<T>({
             {rows.map((row) => (
               <tr
                 key={row.id}
-                className="border-b border-black/5 transition-colors last:border-b-0 hover:bg-black/[0.03] dark:border-white/5 dark:hover:bg-white/[0.04]"
+                className="border-b border-line/70 transition-colors last:border-b-0 hover:bg-primary/[0.035] dark:border-line-dark/70 dark:hover:bg-surface-muted/[0.04]"
               >
                 {row.getVisibleCells().map((cell) => (
                   <td key={cell.id} className="px-5 py-3.5">
@@ -306,9 +293,8 @@ function DataTableServer<T>({
           </tbody>
         </table>
       </div>
-
       {/* Paginasi server mengikuti total */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-ink-soft dark:text-ink-faint">
         <span>
           Hal. {pageIndex + 1} / {pageCount}
         </span>
@@ -318,7 +304,7 @@ function DataTableServer<T>({
             onClick={() => setPageIndex((p) => Math.max(0, p - 1))}
             disabled={pageIndex === 0}
             aria-label="Halaman sebelumnya"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-black/10 bg-white/60 transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface text-ink-soft transition hover:border-primary/40 hover:bg-primary-soft hover:text-primary disabled:cursor-not-allowed disabled:opacity-40 dark:border-line-dark dark:bg-surface-dark dark:text-slate-300 dark:hover:bg-surface-muted/10"
           >
             <i className="fa-solid fa-chevron-left" aria-hidden="true" />
           </button>
@@ -327,7 +313,7 @@ function DataTableServer<T>({
             onClick={() => setPageIndex((p) => Math.min(pageCount - 1, p + 1))}
             disabled={pageIndex >= pageCount - 1}
             aria-label="Halaman berikutnya"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-black/10 bg-white/60 transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface text-ink-soft transition hover:border-primary/40 hover:bg-primary-soft hover:text-primary disabled:cursor-not-allowed disabled:opacity-40 dark:border-line-dark dark:bg-surface-dark dark:text-slate-300 dark:hover:bg-surface-muted/10"
           >
             <i className="fa-solid fa-chevron-right" aria-hidden="true" />
           </button>
@@ -365,7 +351,6 @@ function DataTableClient<T>({
     pageIndex: 0,
     pageSize,
   });
-
   const table = useReactTable({
     data,
     columns,
@@ -379,38 +364,28 @@ function DataTableClient<T>({
     globalFilterFn: "includesString",
     autoResetPageIndex: true,
   });
-
   const rows = useMemo(() => table.getRowModel().rows, [table]);
-
   // ===== Aturan inti: data kosong → jangan render tabel =====
   if (data.length === 0) {
     return (
       <>
-        {emptyState ?? (
-          <EmptyState
-            title={emptyTitle}
-            description={emptyDescription}
-            action={emptyAction}
-          />
-        )}
+        {emptyState ?? <EmptyState title={emptyTitle} description={emptyDescription} action={emptyAction} />}
       </>
     );
   }
-
   const filteredRows = table.getFilteredRowModel().rows.length;
-
   return (
     <div className="w-full">
-      <div className="overflow-x-auto rounded-2xl border border-white/20 bg-white/60 backdrop-blur-xl dark:border-white/10 dark:bg-white/5">
-        <table className="w-full min-w-[640px] text-left text-sm text-slate-700 dark:text-slate-200">
+      <div className="overflow-x-auto rounded-2xl border border-line bg-surface shadow-soft dark:border-line-dark dark:bg-surface-dark">
+        <table className="w-full min-w-[640px] text-left text-sm text-ink dark:text-slate-200">
           <thead>
-            <tr className="border-b border-black/5 dark:border-white/10">
+            <tr className="border-b border-line dark:border-line-dark">
               {table.getHeaderGroups()[0]?.headers.map((header) => {
                 const sortable = header.column.getCanSort();
                 return (
                   <th
                     key={header.id}
-                    className={`px-5 py-3.5 font-heading text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 ${
+                    className={`px-5 py-3.5 font-heading text-xs font-semibold uppercase tracking-wider text-ink-faint dark:text-ink-faint ${
                       sortable ? "cursor-pointer select-none" : ""
                     }`}
                     onClick={sortable ? header.column.getToggleSortingHandler() : undefined}
@@ -439,7 +414,7 @@ function DataTableClient<T>({
             {rows.map((row) => (
               <tr
                 key={row.id}
-                className="border-b border-black/5 transition-colors last:border-b-0 hover:bg-black/[0.03] dark:border-white/5 dark:hover:bg-white/[0.04]"
+                className="border-b border-line/70 transition-colors last:border-b-0 hover:bg-primary/[0.035] dark:border-line-dark/70 dark:hover:bg-surface-muted/[0.04]"
               >
                 {row.getVisibleCells().map((cell) => (
                   <td key={cell.id} className="px-5 py-3.5">
@@ -451,9 +426,8 @@ function DataTableClient<T>({
           </tbody>
         </table>
       </div>
-
       {filteredRows > pageSize && (
-        <div className="mt-4 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+        <div className="mt-4 flex items-center justify-between text-xs text-ink-soft dark:text-ink-faint">
           <span>
             Menampilkan {rows.length} dari {filteredRows} data
           </span>
@@ -463,20 +437,19 @@ function DataTableClient<T>({
               onClick={() => table.previousPage()}
               disabled={!table.getCanPreviousPage()}
               aria-label="Halaman sebelumnya"
-              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-black/10 bg-white/60 transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10"
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface text-ink-soft transition hover:border-primary/40 hover:bg-primary-soft hover:text-primary disabled:cursor-not-allowed disabled:opacity-40 dark:border-line-dark dark:bg-surface-dark dark:text-slate-300 dark:hover:bg-surface-muted/10"
             >
               <i className="fa-solid fa-chevron-left" aria-hidden="true" />
             </button>
             <span>
-              Hal. {table.getState().pagination.pageIndex + 1} /{" "}
-              {table.getPageCount()}
+              Hal. {table.getState().pagination.pageIndex + 1} / {table.getPageCount()}
             </span>
             <button
               type="button"
               onClick={() => table.nextPage()}
               disabled={!table.getCanNextPage()}
               aria-label="Halaman berikutnya"
-              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-black/10 bg-white/60 transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10"
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface text-ink-soft transition hover:border-primary/40 hover:bg-primary-soft hover:text-primary disabled:cursor-not-allowed disabled:opacity-40 dark:border-line-dark dark:bg-surface-dark dark:text-slate-300 dark:hover:bg-surface-muted/10"
             >
               <i className="fa-solid fa-chevron-right" aria-hidden="true" />
             </button>

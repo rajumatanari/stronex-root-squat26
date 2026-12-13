@@ -47,7 +47,6 @@ export default function ImageUpload({
   const [terpilihIdx, setTerpilihIdx] = useState(0);
   const [preview, setPreview] = useState<string | null>(previewUrl ?? null);
   const [kompres, setKompres] = useState(false);
-
   function prosesFile(file: File) {
     setKompres(true);
     new Compressor(file, {
@@ -65,7 +64,6 @@ export default function ImageUpload({
           dikompres: false,
         };
         const daftar: ImagePilihan[] = [asli];
-
         // Guard minus: hanya tawarkan versi kompres jika benar-benar lebih kecil
         if (hasil.size < file.size) {
           const hemat = Math.round((1 - hasil.size / file.size) * 100);
@@ -76,20 +74,16 @@ export default function ImageUpload({
             dikompres: true,
           });
         }
-
         setPilihan(daftar);
         setTerpilihIdx(daftar.length > 1 ? 1 : 0);
         onChange(daftar[daftar.length > 1 ? 1 : 0].file);
-
         const url = URL.createObjectURL(daftar[daftar.length > 1 ? 1 : 0].file);
         setPreview(url);
         setKompres(false);
       },
       error() {
         // Gagal kompres → fallback file asli
-        setPilihan([
-          { file, label: "Asli", ukuran: file.size, dikompres: false },
-        ]);
+        setPilihan([{ file, label: "Asli", ukuran: file.size, dikompres: false }]);
         setTerpilihIdx(0);
         onChange(file);
         setPreview(URL.createObjectURL(file));
@@ -97,13 +91,11 @@ export default function ImageUpload({
       },
     });
   }
-
   function gantiVersi(idx: number) {
     setTerpilihIdx(idx);
     onChange(pilihan[idx].file);
     setPreview(URL.createObjectURL(pilihan[idx].file));
   }
-
   return (
     <div className="space-y-3">
       <div className="flex items-start gap-4">
@@ -111,7 +103,7 @@ export default function ImageUpload({
           type="button"
           onClick={() => inputRef.current?.click()}
           aria-label={ariaLabel}
-          className="flex h-24 w-24 shrink-0 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-slate-300 bg-white/50 text-slate-400 transition hover:border-primary hover:text-primary dark:border-white/15 dark:bg-white/5 dark:text-slate-500 dark:hover:border-primary dark:hover:text-primary"
+          className="flex h-24 w-24 shrink-0 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-line-strong bg-surface text-ink-faint transition hover:border-primary hover:text-primary dark:border-line-dark dark:bg-surface-dark dark:text-ink-soft dark:hover:border-primary dark:hover:text-primary"
         >
           {preview ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -127,7 +119,6 @@ export default function ImageUpload({
             </>
           )}
         </button>
-
         <div className="flex-1 space-y-2">
           <input
             ref={inputRef}
@@ -139,9 +130,8 @@ export default function ImageUpload({
               if (f) prosesFile(f);
             }}
           />
-
           {value && (
-            <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+            <p className="truncate text-xs text-ink-soft dark:text-ink-faint">
               <i className="fa-solid fa-file-image mr-1.5" aria-hidden="true" />
               {value.name} — {fmtBytes(value.size)}
               {kompres && (
@@ -152,18 +142,17 @@ export default function ImageUpload({
               )}
             </p>
           )}
-
           {/* Dropdown pilihan ukuran asli vs kompres */}
           {pilihan.length > 1 && (
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
+              <label className="mb-1 block text-xs font-medium text-ink-soft dark:text-ink-faint">
                 Pilih versi gambar
               </label>
               <div className="relative">
                 <select
                   value={terpilihIdx}
                   onChange={(e) => gantiVersi(Number(e.target.value))}
-                  className="w-full cursor-pointer appearance-none rounded-xl border border-slate-300/70 bg-white/70 px-4 py-2.5 pr-10 text-sm text-slate-800 backdrop-blur-xl transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 dark:border-white/15 dark:bg-white/5 dark:text-slate-100"
+                  className="w-full cursor-pointer appearance-none rounded-xl border border-line bg-surface px-4 py-2.5 pr-10 text-sm text-ink  transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 dark:border-line-dark dark:bg-surface-dark dark:text-slate-100"
                   aria-label="Pilih versi gambar asli atau hasil kompresi"
                 >
                   {pilihan.map((p, i) => (
@@ -174,13 +163,12 @@ export default function ImageUpload({
                   ))}
                 </select>
                 <i
-                  className="fa-solid fa-chevron-down pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400"
+                  className="fa-solid fa-chevron-down pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-ink-faint"
                   aria-hidden="true"
                 />
               </div>
             </div>
           )}
-
           {value && (
             <button
               type="button"

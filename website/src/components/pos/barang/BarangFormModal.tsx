@@ -11,9 +11,7 @@ import { SelectInput, TextInput } from "@/components/ui/form/Inputs";
 import ImageUpload from "@/components/ui/form/ImageUpload";
 import type { BarangRow, OpsiSelect } from "@/lib/types/master";
 
-const skemaAngka = z
-  .number({ message: "Harga harus angka" })
-  .min(0, "Harga tidak boleh negatif");
+const skemaAngka = z.number({ message: "Harga harus angka" }).min(0, "Harga tidak boleh negatif");
 
 const skema = z.object({
   namaBarang: z.string().trim().min(2, "Nama barang minimal 2 karakter").max(150),
@@ -48,10 +46,10 @@ export default function BarangFormModal({
   onSimpan,
 }: BarangFormModalProps) {
   const [foto, setFoto] = useState<File | null>(null);
-
   const rupiah = (n: number) =>
-    new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 }).format(n);
-
+    new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 }).format(
+      n
+    );
   const form = useForm<BarangFormInput>({
     resolver: zodResolver(skema),
     defaultValues: {
@@ -64,7 +62,6 @@ export default function BarangFormModal({
       hargaModal: 0,
     },
   });
-
   // Reset setiap kali modal dibuka dengan target berbeda
   useEffect(() => {
     if (!open) return;
@@ -80,11 +77,9 @@ export default function BarangFormModal({
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, editTarget]);
-
   const submit = async (v: BarangFormInput) => {
     await onSimpan(v, foto);
   };
-
   return (
     <GlassModal
       open={open}
@@ -132,21 +127,19 @@ export default function BarangFormModal({
           error={form.formState.errors.deskripsiBarang?.message}
           {...form.register("deskripsiBarang")}
         />
-
         {satuanOpsi.length === 0 && (
           <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">
             <i className="fa-solid fa-triangle-exclamation mr-1.5" aria-hidden="true" />
-            Belum ada Satuan di toko ini — pilihan satuan kosong sehingga barang
-            tidak bisa disimpan. Tambah dulu satu satuan di{" "}
+            Belum ada Satuan di toko ini — pilihan satuan kosong sehingga barang tidak bisa disimpan. Tambah
+            dulu satu satuan di{" "}
             <Link href="/pos/satuan" className="font-semibold underline">
               menu Satuan
             </Link>
             .
           </p>
         )}
-
         {editTarget ? (
-          <p className="rounded-lg bg-black/5 px-3 py-2 text-xs text-slate-600 dark:bg-white/5 dark:text-slate-300">
+          <p className="rounded-lg bg-surface-muted px-3 py-2 text-xs text-ink-soft dark:bg-surface-dark dark:text-slate-300">
             Harga aktif: <b className="font-data">{rupiah(parseFloat(editTarget.hargaJual || "0"))}</b>
             {editTarget.potongan ? ` (disc ${editTarget.potongan}%)` : ""}
             {" — "}mengubah harga lewat{" "}
@@ -175,9 +168,8 @@ export default function BarangFormModal({
             />
           </div>
         )}
-
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-slate-600 dark:text-slate-300">
+          <label className="mb-1.5 block text-sm font-medium text-ink-soft dark:text-slate-300">
             Foto Barang
           </label>
           <ImageUpload
@@ -187,7 +179,6 @@ export default function BarangFormModal({
             ariaLabel="Upload foto barang"
           />
         </div>
-
         <div className="flex justify-end gap-2 pt-1">
           <GlassButton varian="ghost" type="button" onClick={onClose}>
             Batal

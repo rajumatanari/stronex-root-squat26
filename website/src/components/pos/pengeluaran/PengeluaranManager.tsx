@@ -8,14 +8,9 @@ import GlassButton from "@/components/ui/GlassButton";
 import { toastError, toastSuccess, confirmHapus } from "@/components/ui/swal";
 import { ambilJson, type ApiSukses } from "@/lib/queries";
 import { rupiah } from "@/lib/types/transaksi";
-import {
-  labelKategoriPengeluaran,
-  type PengeluaranRow,
-} from "@/lib/types/keuangan";
+import { labelKategoriPengeluaran, type PengeluaranRow } from "@/lib/types/keuangan";
 import type { IzinFlags } from "@/lib/types/master";
-import PengeluaranFormModal, {
-  type PengeluaranFormInput,
-} from "./PengeluaranFormModal";
+import PengeluaranFormModal, { type PengeluaranFormInput } from "./PengeluaranFormModal";
 
 function tanggalIndo(s: string): string {
   const d = new Date(`${s}T00:00:00`);
@@ -27,12 +22,10 @@ export default function PengeluaranManager({ bolehSimpan, bolehUbah, bolehHapus 
   const qc = useQueryClient();
   const [modalOpen, setModalOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<PengeluaranRow | null>(null);
-
   function bukaTambah() {
     setEditTarget(null);
     setModalOpen(true);
   }
-
   const simpanMutasi = useMutation({
     mutationFn: async (v: PengeluaranFormInput) => {
       const payload = editTarget ? { id: editTarget.id, ...v } : v;
@@ -43,7 +36,7 @@ export default function PengeluaranManager({ bolehSimpan, bolehUbah, bolehHapus 
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         },
-        "Gagal menyimpan biaya operasional",
+        "Gagal menyimpan biaya operasional"
       );
     },
     onSuccess: () => {
@@ -54,7 +47,6 @@ export default function PengeluaranManager({ bolehSimpan, bolehUbah, bolehHapus 
     },
     onError: (e) => toastError(e.message),
   });
-
   async function simpan(v: PengeluaranFormInput): Promise<void> {
     try {
       await simpanMutasi.mutateAsync(v);
@@ -62,13 +54,12 @@ export default function PengeluaranManager({ bolehSimpan, bolehUbah, bolehHapus 
       // pesan sudah ditampilkan onError
     }
   }
-
   const hapusMutasi = useMutation({
     mutationFn: async (p: PengeluaranRow) =>
       ambilJson<ApiSukses<unknown>>(
         `/api/pengeluaran?id=${p.id}`,
         { method: "DELETE" },
-        "Gagal menghapus biaya operasional",
+        "Gagal menghapus biaya operasional"
       ),
     onSuccess: () => {
       toastSuccess("Terhapus");
@@ -77,12 +68,10 @@ export default function PengeluaranManager({ bolehSimpan, bolehUbah, bolehHapus 
     },
     onError: (e) => toastError(e.message),
   });
-
   async function hapus(p: PengeluaranRow) {
     if (!(await confirmHapus(`Hapus biaya "${labelKategoriPengeluaran(p.kategori)}"?`))) return;
     hapusMutasi.mutate(p);
   }
-
   const columns: ColumnDef<PengeluaranRow, unknown>[] = [
     {
       accessorKey: "tanggal",
@@ -92,16 +81,14 @@ export default function PengeluaranManager({ bolehSimpan, bolehUbah, bolehHapus 
     {
       accessorKey: "kategori",
       header: "Kategori",
-      cell: (c) => (
-        <span className="font-medium">{labelKategoriPengeluaran(c.getValue<string>())}</span>
-      ),
+      cell: (c) => <span className="font-medium">{labelKategoriPengeluaran(c.getValue<string>())}</span>,
     },
     {
       accessorKey: "keterangan",
       header: "Keterangan",
       enableSorting: false,
       cell: (c) => (
-        <span className="line-clamp-1 max-w-64 text-slate-500 dark:text-slate-400">
+        <span className="line-clamp-1 max-w-64 text-ink-soft dark:text-ink-faint">
           {c.getValue<string>() || "-"}
         </span>
       ),
@@ -115,9 +102,7 @@ export default function PengeluaranManager({ bolehSimpan, bolehUbah, bolehHapus 
       accessorKey: "nominal",
       header: "Nominal",
       cell: (c) => (
-        <span className="text-right font-data font-semibold">
-          {rupiah(parseFloat(c.getValue<string>()))}
-        </span>
+        <span className="text-right font-data font-semibold">{rupiah(parseFloat(c.getValue<string>()))}</span>
       ),
     },
     {
@@ -156,7 +141,6 @@ export default function PengeluaranManager({ bolehSimpan, bolehUbah, bolehHapus 
       },
     },
   ];
-
   return (
     <>
       <div className="mb-4">
@@ -166,7 +150,6 @@ export default function PengeluaranManager({ bolehSimpan, bolehUbah, bolehHapus 
           </GlassButton>
         )}
       </div>
-
       <DataTable
         url="/api/pengeluaran"
         queryKey="pengeluaran"
@@ -182,7 +165,6 @@ export default function PengeluaranManager({ bolehSimpan, bolehUbah, bolehHapus 
           ) : undefined
         }
       />
-
       <PengeluaranFormModal
         open={modalOpen}
         onClose={() => setModalOpen(false)}

@@ -1,57 +1,78 @@
-import type { Metadata } from "next";
-import { Poppins, Open_Sans, Fira_Code } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
 import Providers from "@/components/Providers";
+import SmoothScroll from "@/components/SmoothScroll";
 import { envPublik } from "@/config/env";
+import "lenis/dist/lenis.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import "flatpickr/dist/flatpickr.min.css";
 import "./globals.css";
 
-const poppins = Poppins({
+const geist = Geist({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-heading",
+  weight: "variable",
+  variable: "--font-sans",
   display: "swap",
 });
 
-const openSans = Open_Sans({
+const geistMono = Geist_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-body",
-  display: "swap",
-});
-
-const firaCode = Fira_Code({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "variable",
   variable: "--font-data",
   display: "swap",
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(envPublik.NEXT_PUBLIC_SITE_URL),
+  applicationName: envPublik.NEXT_PUBLIC_APP_NAME,
+  authors: [{ name: "ROOT SQUAD" }],
+  creator: "ROOT SQUAD",
   title: {
-    default: `${envPublik.NEXT_PUBLIC_APP_NAME} — Smart Business for Every Outlet`,
+    default: `${envPublik.NEXT_PUBLIC_APP_NAME}: kasir, stok, dan laporan dalam satu sistem`,
     template: `%s · ${envPublik.NEXT_PUBLIC_APP_NAME}`,
   },
   description:
-    `${envPublik.NEXT_PUBLIC_APP_NAME}: SaaS POS untuk Toko, Cafe, Multi Outlet. ` +
-    "Multi-branch, multi-pengguna, laporan real-time. Mulai gratis dengan trial 14 hari.",
+    `${envPublik.NEXT_PUBLIC_APP_NAME} adalah aplikasi kasir untuk toko, kafe, dan bisnis multi-outlet. ` +
+    "Catat penjualan, pantau stok, kelola pembelian, dan baca laporan dari satu dashboard.",
   keywords: [
     "aplikasi kasir",
     "POS online",
     "software toko",
     "point of sale Indonesia",
+    "manajemen stok",
+    "laporan keuangan toko",
   ],
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    siteName: envPublik.NEXT_PUBLIC_APP_NAME,
+    title: `${envPublik.NEXT_PUBLIC_APP_NAME}: kasir, stok, dan laporan dalam satu sistem`,
+    description:
+      "Kasir, stok, pembelian, dan laporan untuk toko dan kafe. Multi-outlet, trial 14 hari, tanpa kartu kredit.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${envPublik.NEXT_PUBLIC_APP_NAME}: kasir, stok, dan laporan dalam satu sistem`,
+    description:
+      "Kasir, stok, pembelian, dan laporan untuk toko dan kafe. Multi-outlet, trial 14 hari, tanpa kartu kredit.",
+  },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F8FAFC" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B1220" },
+  ],
+  colorScheme: "light dark",
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="id" suppressHydrationWarning>
-      <body
-        className={`${poppins.variable} ${openSans.variable} ${firaCode.variable} font-body antialiased`}
-      >
-        <Providers>{children}</Providers>
+      <body className={`${geist.variable} ${geistMono.variable} font-body antialiased`}>
+        <SmoothScroll>
+          <Providers>{children}</Providers>
+        </SmoothScroll>
       </body>
     </html>
   );

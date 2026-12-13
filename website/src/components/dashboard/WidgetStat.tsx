@@ -1,40 +1,25 @@
 import GlassCard from "@/components/ui/GlassCard";
 
 interface WidgetStatProps {
-  icon: string;
+  icon?: string;
   label: string;
   nilai: string;
   sub?: string;
   warna?: string;
-  /** Nomor urut untuk delay animasi berjenjang (animate.css) */
+  /** Nomor urut untuk delay animasi berjenjang. */
   urutan?: number;
 }
 
-/** Widget statistik ringan dengan animasi masuk animate.css. */
-export default function WidgetStat({
-  icon,
-  label,
-  nilai,
-  sub,
-  warna = "text-primary",
-  urutan = 0,
-}: WidgetStatProps) {
+/** Kartu statistik ringkas: label, nilai besar, dan catatan opsional. */
+export default function WidgetStat({ label, nilai, sub }: WidgetStatProps) {
   return (
-    <GlassCard
-      hover
-      className={`animate__animated animate__fadeInUp animate__faster`}
-    >
-      <div style={{ animationDelay: `${urutan * 90}ms` }} className="p-5">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            {label}
-          </span>
-          <i className={`${icon} ${warna}`} aria-hidden="true" />
-        </div>
-        <p className="mt-2.5 font-heading text-xl font-bold">{nilai}</p>
-        {sub && (
-          <p className="mt-0.5 text-xs text-slate-400 dark:text-slate-500">{sub}</p>
-        )}
+    <GlassCard className="h-full">
+      <div className="p-5">
+        <p className="text-xs font-medium text-ink-soft dark:text-ink-faint">{label}</p>
+        <p className="mt-1.5 font-heading text-2xl font-bold leading-tight tracking-tight tabular-nums text-ink dark:text-white">
+          {nilai}
+        </p>
+        {sub && <p className="mt-1 text-xs text-ink-soft dark:text-ink-faint">{sub}</p>}
       </div>
     </GlassCard>
   );

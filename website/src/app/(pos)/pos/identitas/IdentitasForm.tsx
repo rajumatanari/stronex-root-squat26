@@ -33,9 +33,14 @@ export default function IdentitasForm() {
   const queryClient = useQueryClient();
   const form = useForm<FormInput>({
     resolver: zodResolver(skema),
-    defaultValues: { namatoko: "", alamattoko: "", nomortelptoko: "", nomorwaowner: "", alamatemailowner: "" },
+    defaultValues: {
+      namatoko: "",
+      alamattoko: "",
+      nomortelptoko: "",
+      nomorwaowner: "",
+      alamatemailowner: "",
+    },
   });
-
   const { data, isPending } = useQuery<IdentitasRow | null>({
     queryKey: ["identitas"],
     queryFn: async () => {
@@ -43,7 +48,7 @@ export default function IdentitasForm() {
         const json = await ambilJson<ApiSukses<IdentitasRow | null>>(
           "/api/identitas",
           undefined,
-          "Gagal memuat identitas",
+          "Gagal memuat identitas"
         );
         return json.data;
       } catch (e) {
@@ -52,7 +57,6 @@ export default function IdentitasForm() {
       }
     },
   });
-
   useEffect(() => {
     if (data) {
       form.reset({
@@ -64,7 +68,6 @@ export default function IdentitasForm() {
       });
     }
   }, [data, form]);
-
   const simpanMutasi = useMutation({
     mutationFn: async (v: FormInput) =>
       ambilJson<ApiSukses<unknown>>(
@@ -74,7 +77,7 @@ export default function IdentitasForm() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(v),
         },
-        "Gagal menyimpan",
+        "Gagal menyimpan"
       ),
     onSuccess: () => {
       toastSuccess("Identitas toko tersimpan — dipakai di struk & laporan");
@@ -82,7 +85,6 @@ export default function IdentitasForm() {
     },
     onError: (e) => toastError(e.message),
   });
-
   async function simpan(v: FormInput) {
     try {
       await simpanMutasi.mutateAsync(v);
@@ -90,7 +92,6 @@ export default function IdentitasForm() {
       // pesan sudah ditampilkan onError
     }
   }
-
   if (isPending) {
     return (
       <div className="space-y-4">
@@ -100,17 +101,44 @@ export default function IdentitasForm() {
       </div>
     );
   }
-
   return (
     <GlassCard className="p-6">
       <form onSubmit={form.handleSubmit(simpan)} className="space-y-4" noValidate>
-        <TextInput id="namatoko" label="Nama Toko" error={form.formState.errors.namatoko?.message} {...form.register("namatoko")} />
-        <TextInput id="alamattoko" label="Alamat" placeholder="Jl. Merdeka No. 10" error={form.formState.errors.alamattoko?.message} {...form.register("alamattoko")} />
+        <TextInput
+          id="namatoko"
+          label="Nama Toko"
+          error={form.formState.errors.namatoko?.message}
+          {...form.register("namatoko")}
+        />
+        <TextInput
+          id="alamattoko"
+          label="Alamat"
+          placeholder="Jl. Merdeka No. 10"
+          error={form.formState.errors.alamattoko?.message}
+          {...form.register("alamattoko")}
+        />
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextInput id="nomortelptoko" label="Telepon Toko" error={form.formState.errors.nomortelptoko?.message} {...form.register("nomortelptoko")} />
-          <TextInput id="nomorwaowner" label="WA Owner" placeholder="08xxxxxxxxxx" error={form.formState.errors.nomorwaowner?.message} {...form.register("nomorwaowner")} />
+          <TextInput
+            id="nomortelptoko"
+            label="Telepon Toko"
+            error={form.formState.errors.nomortelptoko?.message}
+            {...form.register("nomortelptoko")}
+          />
+          <TextInput
+            id="nomorwaowner"
+            label="WA Owner"
+            placeholder="08xxxxxxxxxx"
+            error={form.formState.errors.nomorwaowner?.message}
+            {...form.register("nomorwaowner")}
+          />
         </div>
-        <TextInput id="alamatemailowner" type="email" label="Email Owner" error={form.formState.errors.alamatemailowner?.message} {...form.register("alamatemailowner")} />
+        <TextInput
+          id="alamatemailowner"
+          type="email"
+          label="Email Owner"
+          error={form.formState.errors.alamatemailowner?.message}
+          {...form.register("alamatemailowner")}
+        />
         <GlassButton type="submit" ikon="fa-solid fa-floppy-disk" disabled={form.formState.isSubmitting}>
           Simpan Identitas
         </GlassButton>

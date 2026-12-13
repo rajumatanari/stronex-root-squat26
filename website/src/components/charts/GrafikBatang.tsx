@@ -1,15 +1,6 @@
 "use client";
 
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import GlassCard from "@/components/ui/GlassCard";
 
 export interface DataGrafik {
@@ -33,60 +24,59 @@ interface GrafikBatangProps {
   tipe?: "rupiah" | "angka";
   warna?: string;
   tinggi?: number;
+  keterangan?: string;
 }
 
-/** Grafik batang reusable (Recharts) dengan kartu glass. */
+/** Grafik batang reusable (Recharts). */
 export default function GrafikBatang({
   judul,
   data,
   tipe = "angka",
-  warna = "#6366F1",
+  warna = "#2563EB",
   tinggi = 260,
+  keterangan,
 }: GrafikBatangProps) {
   const formatNilai = (n: number) => {
     if (tipe === "rupiah") return formatRupiahClient(n);
     return n.toLocaleString("id-ID");
   };
   return (
-    <GlassCard className="animate__animated animate__fadeInUp animate__faster p-5">
-      <h3 className="mb-4 font-heading text-base font-semibold">{judul}</h3>
-      <div style={{ width: "100%", height: tinggi }}>
+    <GlassCard className="p-5 sm:p-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h3 className="font-heading text-base font-semibold text-ink dark:text-white">{judul}</h3>
+        {keterangan && <p className="text-xs text-ink-soft dark:text-ink-faint">{keterangan}</p>}
+      </div>
+      <div className="mt-5" style={{ width: "100%", height: tinggi }}>
         <ResponsiveContainer>
           <BarChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: -14 }}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.15} />
-            <XAxis
-              dataKey="label"
-              tick={{ fontSize: 11 }}
-              tickLine={false}
-              axisLine={false}
-            />
+            <XAxis dataKey="label" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
             <YAxis
               tick={{ fontSize: 11 }}
               tickLine={false}
               axisLine={false}
               tickFormatter={(v: number) =>
-                v >= 1_000_000 ? `${Math.round(v / 1_000_000)}jt` : v >= 1000 ? `${Math.round(v / 1000)}rb` : String(v)
+                v >= 1_000_000
+                  ? `${Math.round(v / 1_000_000)}jt`
+                  : v >= 1000
+                    ? `${Math.round(v / 1000)}rb`
+                    : String(v)
               }
               allowDecimals={false}
             />
             <Tooltip
-              cursor={{ fill: "rgba(99,102,241,0.08)" }}
+              cursor={{ fill: "rgba(37,99,235,0.08)" }}
               contentStyle={{
-                borderRadius: 12,
-                border: "none",
-                boxShadow: "0 8px 30px rgba(0,0,0,.15)",
+                borderRadius: 10,
+                border: "1px solid #E2E8F0",
+                background: "#FFFFFF",
+                boxShadow: "0 14px 34px -16px rgba(16,24,40,0.18)",
                 fontSize: 12,
+                color: "#0F172A",
               }}
-              formatter={(value: number) => [
-                formatNilai(value),
-                "Total",
-              ]}
+              formatter={(value: number) => [formatNilai(value), "Total"]}
             />
-            <Bar dataKey="nilai" radius={[6, 6, 0, 0]}>
-              {data.map((_, i) => (
-                <Cell key={i} fill={warna} opacity={i === data.length - 1 ? 1 : 0.55 + (0.45 * i) / Math.max(data.length - 1, 1)} />
-              ))}
-            </Bar>
+            <Bar dataKey="nilai" fill={warna} radius={[4, 4, 0, 0]} maxBarSize={44} />
           </BarChart>
         </ResponsiveContainer>
       </div>

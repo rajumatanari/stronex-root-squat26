@@ -47,29 +47,23 @@ export default function MasterSederhana({
   const queryKey = ["master", namaModul];
   const [modalOpen, setModalOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<BarisData | null>(null);
-
   const form = useForm<FormInput>({
     resolver: zodResolver(skema),
     defaultValues: { nama: "" },
   });
-
   function bukaTambah() {
     setEditTarget(null);
     form.reset({ nama: "" });
     setModalOpen(true);
   }
-
   function bukaEdit(b: BarisData) {
     setEditTarget(b);
     form.reset({ nama: b.nama });
     setModalOpen(true);
   }
-
   const simpanMutasi = useMutation({
     mutationFn: async (v: FormInput) => {
-      const payload = editTarget
-        ? { kd: editTarget.kd, nama: v.nama }
-        : { nama: v.nama };
+      const payload = editTarget ? { kd: editTarget.kd, nama: v.nama } : { nama: v.nama };
       return ambilJson<ApiSukses<unknown>>(
         apiPath,
         {
@@ -77,7 +71,7 @@ export default function MasterSederhana({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         },
-        "Gagal menyimpan",
+        "Gagal menyimpan"
       );
     },
     onSuccess: () => {
@@ -87,7 +81,6 @@ export default function MasterSederhana({
     },
     onError: (e) => toastError(e.message),
   });
-
   const hapusMutasi = useMutation({
     mutationFn: async (b: BarisData) =>
       ambilJson<ApiSukses<unknown>>(`${apiPath}?kd=${b.kd}`, { method: "DELETE" }, "Gagal menghapus"),
@@ -97,19 +90,15 @@ export default function MasterSederhana({
     },
     onError: (e) => toastError(e.message),
   });
-
   async function hapus(b: BarisData) {
     if (!(await confirmHapus(`Hapus "${b.nama}"?`, "Tindakan ini tidak bisa dibatalkan."))) return;
     hapusMutasi.mutate(b);
   }
-
   const columns: ColumnDef<BarisData, unknown>[] = [
     {
       accessorKey: "nama",
       header: judulKolomNama,
-      cell: (c) => (
-        <span className="font-medium">{c.getValue<string>()}</span>
-      ),
+      cell: (c) => <span className="font-medium">{c.getValue<string>()}</span>,
     },
     {
       id: "aksi",
@@ -144,7 +133,6 @@ export default function MasterSederhana({
       },
     },
   ];
-
   return (
     <>
       <div className="mb-4">
@@ -154,7 +142,6 @@ export default function MasterSederhana({
           </GlassButton>
         )}
       </div>
-
       <DataTable
         url={apiPath}
         queryKey={["master", namaModul]}
@@ -172,14 +159,20 @@ export default function MasterSederhana({
             ? `Klik tombol Tambah untuk membuat ${judulKolomNama.toLowerCase()} pertama.`
             : undefined
         }
-        emptyAction={bolehSimpan ? (
-          <GlassButton ikon="fa-solid fa-plus" onClick={bukaTambah}>
-            Tambah Sekarang
-          </GlassButton>
-        ) : undefined}
+        emptyAction={
+          bolehSimpan ? (
+            <GlassButton ikon="fa-solid fa-plus" onClick={bukaTambah}>
+              Tambah Sekarang
+            </GlassButton>
+          ) : undefined
+        }
       />
-
-      <GlassModal open={modalOpen} onClose={() => setModalOpen(false)} title={editTarget ? `Ubah ${judulKolomNama}` : `Tambah ${judulKolomNama}`} size="sm">
+      <GlassModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={editTarget ? `Ubah ${judulKolomNama}` : `Tambah ${judulKolomNama}`}
+        size="sm"
+      >
         <form onSubmit={form.handleSubmit((v) => simpanMutasi.mutate(v))} className="space-y-4" noValidate>
           <TextInput
             id="nama"

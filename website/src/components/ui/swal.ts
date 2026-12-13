@@ -1,16 +1,13 @@
 import Swal from "sweetalert2";
 
 const GLASS = {
-  background: "rgba(255,255,255,0.85)",
-  backdrop: "rgba(15,23,42,0.55)",
-  color: "#1e293b",
+  background: "#FFFFFF",
+  backdrop: "rgba(11,16,32,0.55)",
+  color: "#0F172A",
 };
 
 /** Konfirmasi aksi destruktif (wajib untuk hapus — plan.md DoD #2). */
-export async function confirmHapus(
-  title = "Yakin hapus data ini?",
-  text?: string,
-): Promise<boolean> {
+export async function confirmHapus(title = "Yakin hapus data ini?", text?: string): Promise<boolean> {
   const res = await Swal.fire({
     title,
     text,
@@ -29,7 +26,7 @@ export async function confirmHapus(
 export async function confirmAksi(
   title: string,
   text?: string,
-  confirmText = "Ya, Lanjutkan",
+  confirmText = "Ya, Lanjutkan"
 ): Promise<boolean> {
   const res = await Swal.fire({
     title,
@@ -38,7 +35,7 @@ export async function confirmAksi(
     showCancelButton: true,
     confirmButtonText: confirmText,
     cancelButtonText: "Batal",
-    confirmButtonColor: "#6366F1",
+    confirmButtonColor: "#2563EB",
     cancelButtonColor: "#64748b",
     ...GLASS,
     customClass: { popup: "rounded-2xl" },
@@ -75,7 +72,7 @@ export function alertInfo(title: string, text?: string) {
     title,
     text,
     icon: "info",
-    confirmButtonColor: "#6366F1",
+    confirmButtonColor: "#2563EB",
     ...GLASS,
     customClass: { popup: "rounded-2xl" },
   });

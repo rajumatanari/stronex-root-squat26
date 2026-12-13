@@ -8,27 +8,19 @@ export const metadata = { title: "Penjualan" };
 export default async function PenjualanPage() {
   const session = await sesiPosMenu("nav_penjualan");
   const bolehHapus = session.izin?.["nav_hapus_penjualan"]?.hapus === true;
-  const namaToko = session.toko?.namaToko ?? "Outlixa";
-
+  const namaToko = session.toko?.namaToko ?? "STRONEX";
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-heading text-2xl font-bold">Penjualan</h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-ink-soft dark:text-ink-faint">
             Kasir cepat — klik barang, atur diskon, bayar, cetak struk.
           </p>
         </div>
-        <GantiShiftCard
-          kasir={session.namaLengkap}
-          namaToko={namaToko}
-        />
+        <GantiShiftCard kasir={session.namaLengkap} namaToko={namaToko} />
       </div>
-      <PenjualanTabs
-        namaToko={namaToko}
-        kasir={session.namaLengkap}
-        bolehHapus={bolehHapus}
-      />
+      <PenjualanTabs namaToko={namaToko} kasir={session.namaLengkap} bolehHapus={bolehHapus} />
     </div>
   );
 }

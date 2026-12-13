@@ -11,20 +11,17 @@ export default function GlobalError({
   reset: () => void;
 }) {
   return (
-    <div className="flex min-h-[70vh] items-center justify-center bg-mesh-gradient bg-slate-50 px-4 dark:bg-slate-950">
-      <GlassCard className="max-w-lg p-10 text-center">
-        <span className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-destructive/10">
-          <i className="fa-solid fa-bug text-3xl text-destructive" aria-hidden="true" />
+    <div className="stronex-mesh flex min-h-[70vh] items-center justify-center px-4 py-16">
+      <GlassCard className="w-full max-w-lg p-10 text-center">
+        <span className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-danger/10 text-danger">
+          <i className="fa-solid fa-triangle-exclamation text-3xl" aria-hidden="true" />
         </span>
-        <h1 className="font-heading text-2xl font-bold">Ups, Terjadi Kesalahan!</h1>
-        <p className="mt-3 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
-          Ada gangguan saat memuat halaman ini. Coba lagi, dan jika masih
-          berlanjut hubungi tim Outlixa.
+        <h1 className="font-heading text-2xl font-bold text-ink dark:text-white">Ups, terjadi kesalahan!</h1>
+        <p className="mt-3 text-sm leading-relaxed text-ink-soft dark:text-slate-400">
+          Ada gangguan saat memuat halaman ini. Coba lagi, dan jika masih berlanjut hubungi tim STRONEX.
         </p>
-        {error.digest && (
-          <p className="mt-2 font-data text-xs text-slate-400">Ref: {error.digest}</p>
-        )}
-        <div className="mt-6 flex justify-center gap-3">
+        {error.digest && <p className="mt-2 font-data text-xs text-ink-faint">Ref: {error.digest}</p>}
+        <div className="mt-7 flex flex-wrap justify-center gap-3">
           <GlassButton ikon="fa-solid fa-rotate-right" onClick={reset}>
             Coba Lagi
           </GlassButton>

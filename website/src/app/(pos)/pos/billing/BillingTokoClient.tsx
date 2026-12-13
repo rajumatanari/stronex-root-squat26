@@ -38,15 +38,31 @@ interface BillingData {
 }
 
 const BADGE: Record<string, { label: string; kelas: string }> = {
-  UNPAID: { label: "Belum Dibayar", kelas: "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300" },
-  MENUNGGU_VERIFIKASI: { label: "Menunggu Verifikasi", kelas: "bg-blue-100 text-blue-800 dark:bg-blue-500/15 dark:text-blue-300" },
-  PAID: { label: "Lunas", kelas: "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300" },
+  UNPAID: {
+    label: "Belum Dibayar",
+    kelas: "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300",
+  },
+  MENUNGGU_VERIFIKASI: {
+    label: "Menunggu Verifikasi",
+    kelas: "bg-blue-100 text-blue-800 dark:bg-blue-500/15 dark:text-blue-300",
+  },
+  PAID: {
+    label: "Lunas",
+    kelas: "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300",
+  },
   OVERDUE: { label: "Terlambat", kelas: "bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300" },
-  DIBATALKAN: { label: "Dibatalkan", kelas: "bg-slate-200 text-slate-600 dark:bg-white/10 dark:text-slate-400" },
+  DIBATALKAN: {
+    label: "Dibatalkan",
+    kelas: "bg-slate-200 text-ink-soft dark:bg-white/10 dark:text-ink-faint",
+  },
 };
 
 function rupiah(n: number) {
-  return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 }).format(n);
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    minimumFractionDigits: 0,
+  }).format(n);
 }
 
 export default function BillingTokoClient() {
@@ -54,7 +70,6 @@ export default function BillingTokoClient() {
   const [bayarTarget, setBayarTarget] = useState<InvoiceRow | null>(null);
   const [bukti, setBukti] = useState<File | null>(null);
   const [metode, setMetode] = useState("TRANSFER");
-
   const { data, isPending } = useQuery<BillingData>({
     queryKey: ["billing"],
     queryFn: async () => {
@@ -62,7 +77,7 @@ export default function BillingTokoClient() {
         const json = await ambilJson<ApiSukses<BillingData>>(
           "/api/billing",
           undefined,
-          "Gagal memuat billing",
+          "Gagal memuat billing"
         );
         return json.data;
       } catch (e) {
@@ -71,7 +86,6 @@ export default function BillingTokoClient() {
       }
     },
   });
-
   const kirimBuktiMutasi = useMutation({
     mutationFn: async (v: { idInvoice: number; metodePembayaran: string; bukti: File }) => {
       const fd = new FormData();
@@ -81,18 +95,17 @@ export default function BillingTokoClient() {
       return ambilJson<ApiSukses<unknown>>(
         "/api/billing",
         { method: "POST", body: fd },
-        "Gagal mengirim bukti",
+        "Gagal mengirim bukti"
       );
     },
     onSuccess: () => {
-      toastSuccess("Bukti terkirim — menunggu verifikasi Outlixa");
+      toastSuccess("Bukti terkirim — menunggu verifikasi STRONEX");
       setBayarTarget(null);
       setBukti(null);
       void queryClient.invalidateQueries({ queryKey: ["billing"] });
     },
     onError: (e) => toastError(e.message),
   });
-
   function kirimBukti() {
     if (!bayarTarget || !bukti) return;
     kirimBuktiMutasi.mutate({
@@ -101,20 +114,17 @@ export default function BillingTokoClient() {
       bukti,
     });
   }
-
   if (isPending || !data) return <SkeletonTable rows={4} cols={5} />;
-
   const r = data.langganan;
-
   return (
     <div className="space-y-6">
       {/* Kartu paket aktif */}
       <GlassCard className="p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Paket saat ini</p>
+            <p className="text-sm font-medium text-ink-soft dark:text-ink-faint">Paket saat ini</p>
             <p className="font-heading text-xl font-bold">{r.namaPaket ?? "-"}</p>
-            <p className="mt-0.5 text-xs text-slate-400 dark:text-slate-500">
+            <p className="mt-0.5 text-xs text-ink-faint dark:text-ink-soft">
               Berlaku sampai{" "}
               {r.tglBerakhir
                 ? new Date(r.tglBerakhir).toLocaleDateString("id-ID", { dateStyle: "long" })
@@ -124,7 +134,6 @@ export default function BillingTokoClient() {
           </div>
         </div>
       </GlassCard>
-
       {/* Rekening pembayaran */}
       {data.rekening.length > 0 && (
         <GlassCard className="p-5">
@@ -134,25 +143,31 @@ export default function BillingTokoClient() {
           </h3>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {data.rekening.map((rk) => (
-              <div key={rk.id} className="rounded-xl border border-black/10 bg-white/60 p-4 dark:border-white/10 dark:bg-white/5">
+              <div
+                key={rk.id}
+                className="rounded-xl border border-line bg-surface p-4 dark:border-line-dark dark:bg-surface-dark"
+              >
                 <p className="font-heading font-bold">{rk.namaBank}</p>
                 <p className="font-data text-lg">{rk.noRekening}</p>
-                <p className="text-xs text-slate-500">a.n. {rk.atasNama}</p>
+                <p className="text-xs text-ink-soft">a.n. {rk.atasNama}</p>
               </div>
             ))}
           </div>
         </GlassCard>
       )}
-
       {/* Daftar invoice */}
       <h2 className="pt-1 font-heading text-lg font-semibold">Riwayat Invoice</h2>
       {data.invoices.length === 0 ? (
-        <EmptyState icon="fa-solid fa-file-invoice" title="Belum ada invoice" description="Invoice terbit otomatis tiap bulan atau saat trial berakhir." />
+        <EmptyState
+          icon="fa-solid fa-file-invoice"
+          title="Belum ada invoice"
+          description="Invoice terbit otomatis tiap bulan atau saat trial berakhir."
+        />
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-white/20 bg-white/60 backdrop-blur-xl dark:border-white/10 dark:bg-white/5">
+        <div className="overflow-x-auto rounded-2xl border border-line bg-surface shadow-soft dark:border-line-dark dark:bg-surface-dark">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead>
-              <tr className="border-b border-black/5 text-xs uppercase text-slate-500 dark:border-white/10 dark:text-slate-400">
+              <tr className="border-b border-line text-xs uppercase text-ink-soft dark:border-line-dark dark:text-ink-faint">
                 <th className="px-4 py-3 font-heading">Nomor</th>
                 <th className="px-4 py-3 font-heading">Periode</th>
                 <th className="px-4 py-3 font-heading">Total</th>
@@ -166,13 +181,15 @@ export default function BillingTokoClient() {
                 const b = BADGE[inv.status] ?? BADGE.UNPAID;
                 const bisaBayar = inv.status === "UNPAID" || inv.status === "OVERDUE";
                 return (
-                  <tr key={inv.id} className="border-b border-black/5 last:border-b-0 dark:border-white/5">
+                  <tr key={inv.id} className="border-b border-line last:border-b-0 dark:border-line-dark/70">
                     <td className="px-4 py-3 font-data text-xs">{inv.nomorInvoice}</td>
                     <td className="px-4 py-3">{inv.periode}</td>
                     <td className="px-4 py-3 font-data">{rupiah(parseFloat(inv.total))}</td>
                     <td className="px-4 py-3">{new Date(inv.jatuhTempo).toLocaleDateString("id-ID")}</td>
                     <td className="px-4 py-3">
-                      <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${b.kelas}`}>{b.label}</span>
+                      <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${b.kelas}`}>
+                        {b.label}
+                      </span>
                       {inv.catatan && (
                         <span className="ml-2 text-[11px] italic text-destructive" title={inv.catatan}>
                           catatan admin
@@ -181,12 +198,21 @@ export default function BillingTokoClient() {
                     </td>
                     <td className="px-4 py-3 text-right">
                       {bisaBayar && (
-                        <GlassButton ikon="fa-solid fa-upload" className="!px-3 !py-1.5 !text-xs" onClick={() => setBayarTarget(inv)}>
+                        <GlassButton
+                          ikon="fa-solid fa-upload"
+                          className="!px-3 !py-1.5 !text-xs"
+                          onClick={() => setBayarTarget(inv)}
+                        >
                           Bayar
                         </GlassButton>
                       )}
                       {inv.status === "MENUNGGU_VERIFIKASI" && inv.buktiUrl && (
-                        <a href={inv.buktiUrl} target="_blank" rel="noreferrer" className="rounded-lg border border-primary/40 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10">
+                        <a
+                          href={inv.buktiUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="rounded-lg border border-primary/40 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10"
+                        >
                           Lihat Bukti
                         </a>
                       )}
@@ -198,9 +224,13 @@ export default function BillingTokoClient() {
           </table>
         </div>
       )}
-
       {/* Modal bayar */}
-      <GlassModal open={bayarTarget !== null} onClose={() => setBayarTarget(null)} title={`Bayar ${bayarTarget?.nomorInvoice ?? ""}`} size="sm">
+      <GlassModal
+        open={bayarTarget !== null}
+        onClose={() => setBayarTarget(null)}
+        title={`Bayar ${bayarTarget?.nomorInvoice ?? ""}`}
+        size="sm"
+      >
         <div className="space-y-4">
           <SelectInput
             id="metode"
@@ -212,16 +242,16 @@ export default function BillingTokoClient() {
             value={metode}
             onChange={(e) => setMetode(e.target.value)}
           />
-          <ImageUpload
-            value={bukti}
-            onChange={(f) => setBukti(f)}
-            ariaLabel="Upload bukti transfer"
-          />
+          <ImageUpload value={bukti} onChange={(f) => setBukti(f)} ariaLabel="Upload bukti transfer" />
           <div className="flex justify-end gap-2">
             <GlassButton varian="ghost" onClick={() => setBayarTarget(null)}>
               Batal
             </GlassButton>
-            <GlassButton ikon="fa-solid fa-paper-plane" disabled={!bukti || kirimBuktiMutasi.isPending} onClick={kirimBukti}>
+            <GlassButton
+              ikon="fa-solid fa-paper-plane"
+              disabled={!bukti || kirimBuktiMutasi.isPending}
+              onClick={kirimBukti}
+            >
               {kirimBuktiMutasi.isPending ? "Mengirim…" : "Kirim Bukti"}
             </GlassButton>
           </div>

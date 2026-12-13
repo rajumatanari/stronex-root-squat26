@@ -40,7 +40,7 @@ export function buatKolomBarang({
             className="h-11 w-11 rounded-lg object-cover"
           />
         ) : (
-          <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-black/5 text-slate-400 dark:bg-white/5">
+          <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-surface-muted text-ink-faint dark:bg-surface-dark">
             <i className="fa-solid fa-image" aria-hidden="true" />
           </span>
         );
@@ -50,9 +50,7 @@ export function buatKolomBarang({
       accessorKey: "kdBarang",
       header: "Kode",
       cell: (c) => (
-        <span className="font-data text-xs text-slate-500 dark:text-slate-400">
-          {c.getValue<string>()}
-        </span>
+        <span className="font-data text-xs text-ink-soft dark:text-ink-faint">{c.getValue<string>()}</span>
       ),
     },
     {
@@ -62,9 +60,7 @@ export function buatKolomBarang({
         <span className="block max-w-56">
           <span className="font-medium">{c.getValue<string>()}</span>
           {c.row.original.deskripsiBarang && (
-            <span className="block truncate text-xs text-slate-400">
-              {c.row.original.deskripsiBarang}
-            </span>
+            <span className="block truncate text-xs text-ink-faint">{c.row.original.deskripsiBarang}</span>
           )}
         </span>
       ),
@@ -96,9 +92,7 @@ export function buatKolomBarang({
     {
       accessorKey: "hargaJual",
       header: "Harga Jual",
-      cell: (c) => (
-        <span className="font-data">{rupiah(c.getValue<string>())}</span>
-      ),
+      cell: (c) => <span className="font-data">{rupiah(c.getValue<string>())}</span>,
     },
     {
       id: "aksi",
